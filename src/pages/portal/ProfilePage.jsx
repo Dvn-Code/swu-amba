@@ -74,10 +74,10 @@ export default function ProfilePage() {
           ) : (
             <>
               <div style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase' }}>
-                Verified Duty Hours
+                Accepted Duty Hours
               </div>
               <div style={{ fontSize: '1.8rem', fontWeight: 800, fontFamily: 'var(--font-display)' }}>
-                {myVerified.toFixed(1)} / {orgSettings.semesterTargetHours}h
+                {myVerified.toFixed(1)} hrs
               </div>
             </>
           )}

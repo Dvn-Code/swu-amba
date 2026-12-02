@@ -60,7 +60,7 @@ export default function DashboardPage() {
   const myPendingHours = myDuties
     .filter((d) => d.status === 'Pending')
     .reduce((sum, d) => sum + d.hours, 0);
-  const targetPct = Math.min(100, Math.round((myVerifiedHours / orgSettings.semesterTargetHours) * 100));
+  const myAcceptedCount = myDuties.filter((d) => d.status === 'Completed').length;
   const committeeName = (id) => committees.find((c) => c.id === id)?.shortName || 'General';
 
   const upcomingEvents = events.filter((e) => e.status !== 'Completed').slice(0, 4);
@@ -191,7 +191,7 @@ export default function DashboardPage() {
           <StatCard
             label="My Accepted Hours"
             value={`${myVerifiedHours.toFixed(1)}h`}
-            meta={`${targetPct}% of ${orgSettings.semesterTargetHours}h semester target`}
+            meta={`${myAcceptedCount} accepted shift(s)`}
             icon={Clock}
             accent="maroon"
             stagger={0}
@@ -223,22 +223,19 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Personal Duty Progress Bar for all non-Adviser members */}
+      {/* Personal Duty Summary for all non-Adviser members */}
       {!isAdviser && !canViewAllDuties && (
         <div className="card card-hover stagger-item" style={{ '--stagger': 4 }}>
           <div className="flex-between" style={{ marginBottom: 10 }}>
             <div className="flex-gap">
               <Award size={18} className="text-maroon" />
-              <strong>Semester Duty Hour Progress ({orgSettings.academicYear})</strong>
+              <strong>My Accepted Duty Hours ({orgSettings.academicYear})</strong>
             </div>
-            <span style={{ fontWeight: 800, color: 'var(--maroon-800)' }}>
-              {myVerifiedHours.toFixed(1)} / {orgSettings.semesterTargetHours} hrs ({targetPct}%)
+            <span style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--maroon-800)' }}>
+              {myVerifiedHours.toFixed(1)} hrs
             </span>
           </div>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${targetPct}%` }} />
-          </div>
-          <div className="flex-between" style={{ marginTop: 10, fontSize: '0.82rem' }}>
+          <div className="flex-between" style={{ fontSize: '0.82rem' }}>
             <span className="text-muted">
               Committee: <strong>{myCommittee?.name || 'Unassigned'}</strong> • ID: {currentUser.studentId}
             </span>

@@ -61,8 +61,8 @@ export default function AboutPage() {
               <span>Committees</span>
             </div>
             <div className="hero-metric-pill">
-              <strong><AnimatedNumber value={orgSettings.semesterTargetHours} suffix="h" duration={950} /></strong>
-              <span>Term Target</span>
+              <strong><AnimatedNumber value={AMBASSADOR_HIERARCHY.length} duration={800} /></strong>
+              <span>Rank Tiers</span>
             </div>
           </div>
         </div>

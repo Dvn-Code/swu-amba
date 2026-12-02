@@ -388,7 +388,7 @@ export default function DutyTrackerPage() {
           meta={
             canViewAllDuties
               ? 'Approved with proof review'
-              : `Target: ${orgSettings.semesterTargetHours}h (${Math.min(100, Math.round((myVerified / orgSettings.semesterTargetHours) * 100))}%)`
+              : 'Total accumulated accepted hours'
           }
           icon={CheckCircle2}
           accent="maroon"

@@ -90,8 +90,8 @@ export default function ApplyPage() {
               <span>Cohort Status</span>
             </div>
             <div className="hero-metric-pill">
-              <strong>{orgSettings.semesterTargetHours}h</strong>
-              <span>Term Duty</span>
+              <strong>{committees.length}</strong>
+              <span>Committees</span>
             </div>
           </div>
         </div>
@@ -350,7 +350,7 @@ export default function ApplyPage() {
                     <CheckCircle2 size={15} className="text-maroon" /> Good academic standing
                   </div>
                   <div className="flex-gap" style={{ gap: 8 }}>
-                    <CheckCircle2 size={15} className="text-maroon" /> {orgSettings.semesterTargetHours}h semester duty commitment
+                    <CheckCircle2 size={15} className="text-maroon" /> Active campus duty & event participation
                   </div>
                 </div>
               </div>

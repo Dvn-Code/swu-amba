@@ -606,7 +606,6 @@ export const INITIAL_ORG_SETTINGS = {
   currentSemester: '1st Semester',
   dutyResetCycle: 'semester', // 'semester' | 'year'
   lastDutyResetAt: null,
-  semesterTargetHours: 24,
   recruitmentOpen: true,
   bannerNotice: 'Cohort 2026–2027 Applications & Cobra Open House Deployments Now Open',
   officeLocation: 'Marketing Department — Student Ambassadors Office, Main Building, Urgello St., Sambag 1, Cebu City',

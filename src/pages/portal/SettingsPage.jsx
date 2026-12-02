@@ -30,10 +30,7 @@ export default function SettingsPage() {
       confirmLabel: 'Yes, Save Settings',
     });
     if (!ok) return;
-    updateOrgSettings({
-      ...form,
-      semesterTargetHours: Number(form.semesterTargetHours) || 24,
-    });
+    updateOrgSettings({ ...form });
   };
 
   const totalVerifiedHours = dutyRecords
@@ -114,28 +111,16 @@ export default function SettingsPage() {
             </select>
           </div>
           <div className="form-group">
-            <label>Duty Hour Target (Hours)</label>
-            <input
-              type="number"
-              min="4"
-              max="200"
-              className="input"
-              value={form.semesterTargetHours}
-              onChange={(e) => setForm({ ...form, semesterTargetHours: e.target.value })}
-            />
+            <label>Public Recruitment Portal Status</label>
+            <select
+              className="select"
+              value={form.recruitmentOpen ? 'open' : 'closed'}
+              onChange={(e) => setForm({ ...form, recruitmentOpen: e.target.value === 'open' })}
+            >
+              <option value="open">Open — Accepting Student Ambassador Applications</option>
+              <option value="closed">Closed — Pause Public Applications</option>
+            </select>
           </div>
-        </div>
-
-        <div className="form-group">
-          <label>Public Recruitment Portal Status</label>
-          <select
-            className="select"
-            value={form.recruitmentOpen ? 'open' : 'closed'}
-            onChange={(e) => setForm({ ...form, recruitmentOpen: e.target.value === 'open' })}
-          >
-            <option value="open">Open — Accepting Student Ambassador Applications</option>
-            <option value="closed">Closed — Pause Public Applications</option>
-          </select>
         </div>
 
         <div className="form-group">
