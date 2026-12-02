@@ -278,6 +278,10 @@ export function AppProvider({ children }) {
   };
 
   const submitApplication = (formData) => {
+    if (!orgSettings.recruitmentOpen) {
+      addToast('Student Ambassador applications are currently closed.', 'dark');
+      return null;
+    }
     const refId = `SWU-2026-${Math.floor(500 + Math.random() * 499)}`;
     const newApp = {
       id: refId,
@@ -388,6 +392,26 @@ export function AppProvider({ children }) {
   const updateOrgSettings = (updates) => {
     setOrgSettings((prev) => ({ ...prev, ...updates }));
     addToast('Organization settings updated.', 'maroon');
+  };
+
+  const setRecruitmentOpen = (isOpen) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) {
+      addToast('Only Super Admins can open or close Student Ambassador applications.', 'dark');
+      return false;
+    }
+    setOrgSettings((prev) => ({
+      ...prev,
+      recruitmentOpen: Boolean(isOpen),
+      recruitmentUpdatedBy: currentUser.fullName,
+      recruitmentUpdatedAt: new Date().toISOString().slice(0, 10),
+    }));
+    addToast(
+      isOpen
+        ? 'Student Ambassador applications are now OPEN.'
+        : 'Student Ambassador applications have been CLOSED.',
+      isOpen ? 'maroon' : 'dark'
+    );
+    return true;
   };
 
   const resetDutyHours = ({ scope = 'semester', nextSemester, nextAcademicYear, note = '' } = {}) => {
@@ -599,6 +623,7 @@ export function AppProvider({ children }) {
         reviewLoaRequest,
         resetDutyHours,
         updateOrgSettings,
+        setRecruitmentOpen,
         resetDemoData,
       }}
     >

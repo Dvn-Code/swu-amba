@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
-import { Search, UserPlus, Eye, ClipboardList, CheckCircle2, Clock } from 'lucide-react';
+import { Search, UserPlus, Eye, ClipboardList, CheckCircle2, Clock, Lock, Unlock } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import Modal from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
 
 export default function ApplicationsAdminPage() {
-  const { applications, committees, updateApplicationStatus, onboardApplicant, requestConfirm } = useApp();
+  const {
+    isSuperAdmin,
+    orgSettings,
+    applications,
+    committees,
+    updateApplicationStatus,
+    onboardApplicant,
+    setRecruitmentOpen,
+    requestConfirm,
+  } = useApp();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [selectedApp, setSelectedApp] = useState(null);
@@ -50,6 +59,19 @@ export default function ApplicationsAdminPage() {
     }
   };
 
+  const handleToggleRecruitment = async () => {
+    const nextOpen = !orgSettings.recruitmentOpen;
+    const ok = await requestConfirm({
+      title: nextOpen ? 'Reopen Ambassador Applications?' : 'Close Ambassador Applications?',
+      message: nextOpen
+        ? 'Are you sure you want to reopen the public Student Ambassador application form so new students can apply?'
+        : 'Are you sure you want to close Student Ambassador applications? Visitors will no longer be able to submit new applications until reopened.',
+      confirmLabel: nextOpen ? 'Yes, Reopen Applications' : 'Yes, Close Applications',
+      tone: nextOpen ? 'default' : 'danger',
+    });
+    if (ok) setRecruitmentOpen(nextOpen);
+  };
+
   const statusBadge = (status) => {
     if (status === 'Accepted') return 'badge-maroon';
     if (status === 'Under Review') return 'badge-black';
@@ -58,14 +80,79 @@ export default function ApplicationsAdminPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div>
-        <span className="section-eyebrow">Recruitment Pipeline</span>
-        <h1 style={{ fontSize: '1.7rem' }}>Student Ambassador Applications</h1>
-        <p className="text-muted" style={{ fontSize: '0.88rem' }}>
-          Review incoming public applications, update screening statuses, and onboard accepted students directly into active accounts.
-        </p>
+    <div className="portal-page">
+      <div className="page-head-row">
+        <div className="page-head-copy">
+          <div className="flex-gap" style={{ marginBottom: 6 }}>
+            <span className="section-eyebrow" style={{ marginBottom: 0 }}>Recruitment Pipeline</span>
+            <span className={`badge ${orgSettings.recruitmentOpen ? 'badge-maroon-soft' : 'badge-black'}`}>
+              {orgSettings.recruitmentOpen ? (
+                <>
+                  <span className="live-indicator" /> Applications Open
+                </>
+              ) : (
+                <>
+                  <Lock size={11} /> Applications Closed
+                </>
+              )}
+            </span>
+          </div>
+          <h1>Student Ambassador Applications</h1>
+          <p className="text-muted">
+            Review incoming public applications, update screening statuses, and onboard accepted students directly into active accounts.
+          </p>
+        </div>
+
+        {isSuperAdmin && (
+          <div className="page-head-actions">
+            <button
+              type="button"
+              className={`btn ${orgSettings.recruitmentOpen ? 'btn-dark' : 'btn-primary'}`}
+              onClick={handleToggleRecruitment}
+            >
+              {orgSettings.recruitmentOpen ? (
+                <>
+                  <Lock size={15} /> Close Applications
+                </>
+              ) : (
+                <>
+                  <Unlock size={15} /> Reopen Applications
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
+
+      {!orgSettings.recruitmentOpen && (
+        <div
+          className="card"
+          style={{
+            padding: '14px 18px',
+            background: 'var(--maroon-50)',
+            borderColor: 'var(--maroon-200)',
+          }}
+        >
+          <div className="flex-between">
+            <div className="flex-gap" style={{ fontSize: '0.84rem', color: 'var(--maroon-950)' }}>
+              <Lock size={15} className="text-maroon" />
+              <span>
+                <strong>Public Applications Closed:</strong> New Student Ambassador submissions are disabled on the public website.
+                {orgSettings.recruitmentUpdatedBy ? ` Updated by ${orgSettings.recruitmentUpdatedBy}.` : ''}
+              </span>
+            </div>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                className="btn btn-outline-maroon btn-sm"
+                onClick={handleToggleRecruitment}
+              >
+                <Unlock size={13} /> Reopen
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="grid-4">
         <StatCard label="Total Applications" value={applications.length} icon={ClipboardList} accent="maroon" stagger={0} />

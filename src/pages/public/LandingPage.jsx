@@ -323,8 +323,8 @@ export default function LandingPage() {
                   Join the SWU PHINMA Student Ambassadors
                 </h2>
               </div>
-              <Link to="/apply" className="btn btn-white btn-lg">
-                <span>Apply Now</span>
+              <Link to={orgSettings.recruitmentOpen ? '/apply' : '/contact'} className="btn btn-white btn-lg">
+                <span>{orgSettings.recruitmentOpen ? 'Apply Now' : 'Contact Office'}</span>
                 <ArrowRight size={17} />
               </Link>
             </div>

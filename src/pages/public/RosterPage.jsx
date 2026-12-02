@@ -237,9 +237,15 @@ export default function RosterPage() {
           </Reveal>
 
           <Reveal className="text-center" style={{ marginTop: 38 }}>
-            <Link to="/apply" className="btn btn-primary btn-lg">
-              <span>Join the Next Cohort</span> <ArrowRight size={17} />
-            </Link>
+            {orgSettings.recruitmentOpen ? (
+              <Link to="/apply" className="btn btn-primary btn-lg">
+                <span>Join the Next Cohort</span> <ArrowRight size={17} />
+              </Link>
+            ) : (
+              <span className="badge badge-black" style={{ padding: '10px 18px', fontSize: '0.78rem' }}>
+                Applications Currently Closed
+              </span>
+            )}
           </Reveal>
         </div>
       </section>

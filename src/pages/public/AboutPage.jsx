@@ -246,9 +246,15 @@ export default function AboutPage() {
                 </h2>
               </div>
               <div className="flex-gap">
-                <Link to="/apply" className="btn btn-white btn-lg">
-                  <span>Apply Now</span> <ArrowRight size={16} />
-                </Link>
+                {orgSettings.recruitmentOpen ? (
+                  <Link to="/apply" className="btn btn-white btn-lg">
+                    <span>Apply Now</span> <ArrowRight size={16} />
+                  </Link>
+                ) : (
+                  <Link to="/contact" className="btn btn-white btn-lg">
+                    <span>Contact Office</span> <ArrowRight size={16} />
+                  </Link>
+                )}
                 <Link to="/login" className="btn btn-outline-light btn-lg">
                   Sign In
                 </Link>

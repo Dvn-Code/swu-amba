@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, X, ArrowRight, LayoutDashboard, LogIn } from 'lucide-react';
+import { Menu, X, ArrowRight, LayoutDashboard, LogIn, Lock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ambaEmblem from '../../Images/AMBA-Emblem-Favicon.png';
 
 export default function Navbar() {
-  const { currentUser } = useApp();
+  const { currentUser, orgSettings } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
@@ -93,10 +93,17 @@ export default function Navbar() {
                 <span>Portal Login</span>
               </Link>
             )}
-            <Link to="/apply" className="btn btn-primary btn-sm">
-              <span>Apply Now</span>
-              <ArrowRight size={15} />
-            </Link>
+            {orgSettings.recruitmentOpen ? (
+              <Link to="/apply" className="btn btn-primary btn-sm">
+                <span>Apply Now</span>
+                <ArrowRight size={15} />
+              </Link>
+            ) : (
+              <Link to="/apply" className="btn btn-ghost btn-sm" style={{ color: 'var(--ink-500)' }}>
+                <Lock size={14} />
+                <span>Apps Closed</span>
+              </Link>
+            )}
           </div>
 
           <Link
@@ -165,14 +172,25 @@ export default function Navbar() {
             {currentUser ? <LayoutDashboard size={15} /> : <LogIn size={15} />}
             <span>{currentUser ? 'Open Portal' : 'Portal Login'}</span>
           </Link>
-          <Link
-            to="/apply"
-            className="btn btn-primary btn-block"
-            onClick={() => setMobileOpen(false)}
-          >
-            <span>Apply Now</span>
-            <ArrowRight size={15} />
-          </Link>
+          {orgSettings.recruitmentOpen ? (
+            <Link
+              to="/apply"
+              className="btn btn-primary btn-block"
+              onClick={() => setMobileOpen(false)}
+            >
+              <span>Apply Now</span>
+              <ArrowRight size={15} />
+            </Link>
+          ) : (
+            <Link
+              to="/apply"
+              className="btn btn-outline btn-block"
+              onClick={() => setMobileOpen(false)}
+            >
+              <Lock size={14} />
+              <span>Applications Closed</span>
+            </Link>
+          )}
         </div>
       </aside>
     </>

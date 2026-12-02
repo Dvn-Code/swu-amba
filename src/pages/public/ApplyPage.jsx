@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, FileCheck, CheckCircle2, Package, Calendar, Sparkles, Camera } from 'lucide-react';
+import { ArrowRight, FileCheck, CheckCircle2, Package, Calendar, Sparkles, Camera, Lock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { Reveal, SuccessCelebration } from '../../components/MotionPrimitives';
@@ -45,6 +45,7 @@ export default function ApplyPage() {
     });
     if (!ok) return;
     const created = submitApplication(form);
+    if (!created) return;
     setSubmittedRecord(created);
     setForm(EMPTY_FORM);
   };
@@ -85,7 +86,7 @@ export default function ApplyPage() {
 
           <div className="page-hero-metrics stagger-item" style={{ '--stagger': 2.5 }}>
             <div className="hero-metric-pill">
-              <strong>{orgSettings.recruitmentOpen ? 'OPEN' : 'PAUSED'}</strong>
+              <strong>{orgSettings.recruitmentOpen ? 'OPEN' : 'CLOSED'}</strong>
               <span>Cohort Status</span>
             </div>
             <div className="hero-metric-pill">
@@ -100,9 +101,30 @@ export default function ApplyPage() {
         <div className="container grid-split-65-35">
           <Reveal direction="up" className="card">
             {!orgSettings.recruitmentOpen ? (
-              <div className="empty-state">
-                <h3 style={{ marginBottom: 8 }}>Recruitment Paused</h3>
-                <p>Applications for {orgSettings.academicYear} are currently closed.</p>
+              <div className="empty-state" style={{ padding: '44px 24px' }}>
+                <div
+                  className="stat-card-icon"
+                  style={{ width: 52, height: 52, margin: '0 auto 16px', background: 'var(--maroon-100)' }}
+                >
+                  <Lock size={22} />
+                </div>
+                <span className="badge badge-black" style={{ marginBottom: 12 }}>
+                  Applications Closed
+                </span>
+                <h2 style={{ fontSize: '1.35rem', marginBottom: 8 }}>
+                  Student Ambassador Applications Are Currently Closed
+                </h2>
+                <p className="text-muted" style={{ maxWidth: 460, margin: '0 auto 22px', fontSize: '0.9rem' }}>
+                  Recruitment for {orgSettings.academicYear} has been closed by the SWU PHINMA Student Ambassadors leadership. Follow our official events page or contact the office for the next intake schedule.
+                </p>
+                <div className="flex-gap" style={{ justifyContent: 'center' }}>
+                  <Link to="/events-postings" className="btn btn-dark">
+                    View Events & Notices <ArrowRight size={15} />
+                  </Link>
+                  <Link to="/contact" className="btn btn-outline">
+                    Contact Office
+                  </Link>
+                </div>
               </div>
             ) : submittedRecord ? (
               <div className="page-transition" style={{ textAlign: 'center', padding: '28px 16px' }}>
