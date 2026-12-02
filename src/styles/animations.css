@@ -1,0 +1,1186 @@
+/* ==========================================================================
+   SWU PHINMA Student Ambassadors — Interactive Motion & Animation System
+   ========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* ---------- Core Keyframes ---------- */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes routeShimmer {
+  0% { transform: scaleX(0); opacity: 1; transform-origin: left; }
+  65% { transform: scaleX(0.85); opacity: 1; transform-origin: left; }
+  100% { transform: scaleX(1); opacity: 0; transform-origin: left; }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(48px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes pulseMaroon {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(125, 18, 35, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(125, 18, 35, 0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes liveBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatOrb {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(28px, -22px) scale(1.08);
+  }
+  66% {
+    transform: translate(-18px, 16px) scale(0.95);
+  }
+}
+
+@keyframes gridDrift {
+  0% { background-position: 0 0; }
+  100% { background-position: 48px 48px; }
+}
+
+@keyframes underlineDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes progressSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+@keyframes toastCountdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes rippleExpand {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+  65% { transform: scale(1.16) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes bellSwing {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-5deg); }
+}
+
+@keyframes iconPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.18) rotate(-6deg); }
+  100% { transform: scale(1.06) rotate(0deg); }
+}
+
+@keyframes confettiBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -90px)) rotate(var(--rot, 240deg)) scale(0.5);
+  }
+}
+
+@keyframes borderGlow {
+  0%, 100% {
+    box-shadow: 0 14px 36px rgba(74, 8, 18, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  50% {
+    box-shadow: 0 18px 46px rgba(150, 26, 46, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.32);
+  }
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Scroll Progress & Route Loader ---------- */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--maroon-900) 0%, var(--maroon-500) 65%, #c92a42 100%);
+  transform-origin: left center;
+  z-index: 999;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(150, 26, 46, 0.55);
+  transition: transform 0.08s linear;
+}
+
+.route-transition-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ink-950), var(--maroon-600), var(--white));
+  z-index: 1000;
+  pointer-events: none;
+  animation: routeShimmer 0.6s var(--ease-expo) forwards;
+}
+
+/* ---------- Scroll-Triggered Reveal System ---------- */
+.reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.68s var(--ease-expo),
+    transform 0.72s var(--ease-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-up { transform: translateY(30px); }
+.reveal-down { transform: translateY(-26px); }
+.reveal-left { transform: translateX(-34px); }
+.reveal-right { transform: translateX(34px); }
+.reveal-scale { transform: scale(0.92) translateY(16px); }
+.reveal-zoom { transform: scale(0.86); }
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ---------- Hero Ambient Motion & Choreography ---------- */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(60px);
+  z-index: 1;
+  animation: floatOrb 12s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -110px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(168, 28, 51, 0.16) 0%, rgba(255, 255, 255, 0) 72%);
+}
+
+.hero-orb-2 {
+  width: 340px;
+  height: 340px;
+  bottom: -120px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(125, 18, 35, 0.12) 0%, rgba(255, 255, 255, 0) 72%);
+  animation-delay: -5s;
+  animation-duration: 15s;
+}
+
+.login-brand-panel .hero-orb-1 {
+  background: radial-gradient(circle, rgba(168, 28, 51, 0.52) 0%, rgba(74, 8, 18, 0) 72%);
+}
+
+.login-brand-panel .hero-orb-2 {
+  background: radial-gradient(circle, rgba(125, 18, 35, 0.42) 0%, rgba(9, 9, 11, 0) 72%);
+}
+
+.login-brand-panel .hero-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+@keyframes logoHoverShine {
+  0% { transform: translateX(-180%) skewX(-20deg); }
+  100% { transform: translateX(360%) skewX(-20deg); }
+}
+
+@keyframes bannerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-banner-reveal {
+  animation: bannerReveal 0.88s var(--ease-expo) 0.08s both;
+}
+
+.hero-grid-pattern {
+  animation: gridDrift 26s linear infinite;
+}
+
+.hero-title-accent {
+  position: relative;
+  display: inline-block;
+  border-bottom: none !important;
+  padding-bottom: 4px;
+}
+
+.hero-title-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--maroon-500), #d93b54, var(--white));
+  transform-origin: left center;
+  animation: underlineDraw 0.85s var(--ease-expo) 0.42s both;
+}
+
+.hero-stat {
+  transition: transform 0.3s var(--ease-spring), opacity 0.4s ease;
+  cursor: default;
+}
+
+.hero-stat:hover {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.hero-stat:hover strong {
+  text-shadow: 0 6px 22px rgba(255, 255, 255, 0.35);
+}
+
+/* Floating collage slots */
+.float-slot-1 { animation: floatSlow 6.5s ease-in-out infinite; }
+.float-slot-2 { animation: floatSlow 7.4s ease-in-out 0.8s infinite; }
+.float-slot-3 { animation: floatSlow 8.1s ease-in-out 1.6s infinite; }
+
+.float-slot-1:hover,
+.float-slot-2:hover,
+.float-slot-3:hover {
+  animation-play-state: paused;
+}
+
+/* Page hero band ambient glow */
+.page-hero-band {
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  pointer-events: none;
+  animation: gridDrift 30s linear infinite;
+}
+
+.page-hero-band::after {
+  content: '';
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  right: -60px;
+  top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150, 26, 46, 0.45) 0%, transparent 70%);
+  filter: blur(45px);
+  pointer-events: none;
+  animation: floatOrb 14s ease-in-out infinite;
+}
+
+.page-hero-band > .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Interactive Click Ripple ---------- */
+.btn,
+.pill-btn,
+.demo-account-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: rippleExpand 0.58s var(--ease-expo) forwards;
+  z-index: 3;
+}
+
+.btn-outline .click-ripple,
+.btn-white .click-ripple,
+.btn-ghost .click-ripple,
+.pill-btn:not(.active) .click-ripple,
+.demo-account-btn .click-ripple {
+  background: rgba(125, 18, 35, 0.18);
+}
+
+/* ---------- Enhanced Button Micro-Interactions ---------- */
+.btn {
+  transition:
+    transform 0.24s var(--ease-spring),
+    background-color 0.24s var(--ease-smooth),
+    color 0.24s var(--ease-smooth),
+    box-shadow 0.28s var(--ease-smooth),
+    border-color 0.24s var(--ease-smooth);
+}
+
+.btn svg {
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.btn:hover:not(:disabled) svg:last-child {
+  transform: translateX(3px);
+}
+
+.btn:hover:not(:disabled) svg:first-child:not(:last-child) {
+  transform: scale(1.12);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.95) translateY(0);
+}
+
+/* Primary button light sheen sweep */
+.btn-primary::after,
+.btn-white::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-white::after {
+  background: linear-gradient(90deg, transparent, rgba(74, 8, 18, 0.1), transparent);
+}
+
+.btn-primary:hover:not(:disabled)::after,
+.btn-white:hover:not(:disabled)::after {
+  animation: shimmerSweep 0.72s var(--ease-expo);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(74, 8, 18, 0.34);
+}
+
+.btn-dark:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(18, 18, 21, 0.26);
+}
+
+.btn-white:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.btn-outline:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 8, 18, 0.1);
+}
+
+.btn-outline-light:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* ---------- Pill Filter Buttons ---------- */
+.pill-btn {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.24s ease;
+}
+
+.pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(74, 8, 18, 0.12);
+}
+
+.pill-btn:active {
+  transform: scale(0.95);
+}
+
+.pill-btn.active {
+  box-shadow: 0 6px 16px rgba(74, 8, 18, 0.28);
+  transform: translateY(-1px);
+}
+
+/* ---------- Cards & Interactive Spotlight / Tilt ---------- */
+.card {
+  position: relative;
+  transition:
+    transform 0.32s var(--ease-spring),
+    box-shadow 0.32s var(--ease-expo),
+    border-color 0.28s ease;
+}
+
+.card-hover {
+  overflow: hidden;
+}
+
+.card-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(125, 18, 35, 0.08),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.card-hover:hover::after {
+  opacity: 1;
+}
+
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 42px rgba(18, 18, 21, 0.12), 0 4px 14px rgba(74, 8, 18, 0.08);
+  border-color: var(--border-maroon);
+}
+
+.card-hover:hover .stat-card-icon,
+.stat-card:hover .stat-card-icon {
+  background: var(--maroon-800);
+  color: var(--white);
+  border-color: var(--maroon-800);
+  transform: scale(1.1) rotate(-5deg);
+  box-shadow: 0 8px 18px rgba(74, 8, 18, 0.28);
+}
+
+.stat-card.dark-accent:hover .stat-card-icon {
+  background: var(--ink-950);
+  color: var(--white);
+  border-color: var(--ink-950);
+  box-shadow: 0 8px 18px rgba(9, 9, 11, 0.28);
+}
+
+.stat-card-icon {
+  transition:
+    transform 0.32s var(--ease-spring),
+    background-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.stat-card {
+  transition:
+    transform 0.3s var(--ease-spring),
+    box-shadow 0.3s var(--ease-expo),
+    border-color 0.25s ease;
+}
+
+.stat-card::before {
+  transition: height 0.28s var(--ease-spring);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px rgba(18, 18, 21, 0.1);
+}
+
+.stat-card:hover::before {
+  height: 5px;
+}
+
+/* 3D Tilt Wrapper */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.22s var(--ease-snappy), box-shadow 0.32s var(--ease-expo);
+  will-change: transform;
+}
+
+/* ---------- Photo Placeholders Interactive Sheen ---------- */
+.photo-placeholder {
+  transition:
+    transform 0.36s var(--ease-spring),
+    box-shadow 0.36s var(--ease-expo),
+    border-color 0.3s ease;
+}
+
+.photo-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 76%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.75s var(--ease-expo);
+  pointer-events: none;
+}
+
+.photo-placeholder:hover::after,
+.card-hover:hover .photo-placeholder::after {
+  transform: translateX(120%);
+}
+
+.photo-placeholder:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 20px 44px rgba(9, 9, 11, 0.32);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.photo-placeholder.light:hover {
+  border-color: var(--maroon-600);
+  box-shadow: 0 12px 26px rgba(74, 8, 18, 0.14);
+}
+
+.photo-placeholder svg {
+  transition: transform 0.35s var(--ease-spring), opacity 0.25s ease;
+}
+
+.photo-placeholder:hover svg,
+.card-hover:hover .photo-placeholder svg {
+  transform: scale(1.16) rotate(-4deg);
+  opacity: 1 !important;
+}
+
+/* ---------- Navbar & Brand Animations ---------- */
+.brand-crest {
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.brand-lockup:hover .brand-crest {
+  transform: rotate(-8deg) scale(1.08);
+  box-shadow: 0 10px 22px rgba(125, 18, 35, 0.42);
+}
+
+.pub-navbar {
+  transition:
+    box-shadow 0.35s var(--ease-expo),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.pub-navbar.scrolled {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 30px rgba(9, 9, 11, 0.08);
+}
+
+.pub-nav-link {
+  position: relative;
+}
+
+.pub-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--maroon-800);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.pub-nav-link:hover::after,
+.pub-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Sidebar & Portal Animations ---------- */
+.sidebar-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-link svg {
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.sidebar-link:hover svg {
+  transform: scale(1.15) translateX(1px);
+}
+
+.sidebar-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--white);
+}
+
+.sidebar-count {
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.sidebar-link:hover .sidebar-count {
+  transform: scale(1.15);
+}
+
+.notif-bell-btn:hover svg {
+  animation: bellSwing 0.6s ease;
+}
+
+.avatar-circle {
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.avatar-circle:hover,
+.card-hover:hover .avatar-circle {
+  transform: scale(1.08);
+  box-shadow: 0 6px 16px rgba(74, 8, 18, 0.28);
+}
+
+/* ---------- CTA Strip & Dark Cards ---------- */
+.cta-strip,
+.committee-hero {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.34s var(--ease-spring), box-shadow 0.34s var(--ease-expo);
+}
+
+.cta-strip::before,
+.committee-hero::before {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -80px;
+  top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 28, 51, 0.45) 0%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: floatOrb 12s ease-in-out infinite;
+}
+
+.cta-strip > *,
+.committee-hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-strip:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 54px rgba(34, 3, 8, 0.28);
+}
+
+/* ---------- Duty Oversight Banner ---------- */
+.duty-timer-card {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.4s ease, transform 0.3s var(--ease-spring);
+}
+
+/* ---------- Progress Bar Animated Sheen ---------- */
+.progress-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.9s var(--ease-expo);
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: progressSheen 2.4s ease-in-out infinite;
+}
+
+/* ---------- Tables & Task Rows ---------- */
+.task-row {
+  position: relative;
+  transition:
+    border-color 0.24s ease,
+    transform 0.26s var(--ease-spring),
+    box-shadow 0.26s ease,
+    background-color 0.22s ease;
+}
+
+.task-row:hover {
+  border-color: var(--maroon-800);
+  transform: translateX(5px);
+  box-shadow: 0 6px 18px rgba(74, 8, 18, 0.08);
+  background: var(--maroon-50);
+}
+
+.data-table tbody tr {
+  animation: rowFadeIn 0.38s var(--ease-expo) both;
+  animation-delay: calc(var(--row-index, 0) * 35ms);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+/* ---------- Forms, Inputs & Error Shake ---------- */
+.input,
+.select,
+.textarea {
+  transition:
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.2s var(--ease-spring),
+    background-color 0.2s ease;
+}
+
+.input:hover:not(:focus),
+.select:hover:not(:focus),
+.textarea:hover:not(:focus) {
+  border-color: var(--ink-400);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--maroon-800);
+  box-shadow: 0 0 0 4px rgba(125, 18, 35, 0.12);
+}
+
+.form-group:focus-within label {
+  color: var(--maroon-800);
+}
+
+.form-group label {
+  transition: color 0.22s ease;
+}
+
+.error-shake {
+  animation: errorShake 0.42s ease both;
+}
+
+/* ---------- Modals & Toasts ---------- */
+.modal-backdrop {
+  animation: backdropFade 0.24s ease both;
+}
+
+.modal-enter {
+  animation: fadeInScale 0.32s var(--ease-spring) both;
+}
+
+.modal-close-btn {
+  transition: transform 0.28s var(--ease-spring), background-color 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  transform: rotate(90deg) scale(1.08);
+}
+
+.toast-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.toast-enter {
+  animation: slideInRight 0.38s var(--ease-spring) both;
+}
+
+.toast-icon-pop {
+  animation: checkPop 0.45s var(--ease-spring) 0.1s both;
+}
+
+.toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  transform-origin: left center;
+  animation: toastCountdown 3.6s linear forwards;
+}
+
+/* ---------- Success Celebration & Confetti ---------- */
+.success-burst-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--maroon-600);
+  animation: pulseRing 1.4s var(--ease-expo) infinite;
+  pointer-events: none;
+}
+
+.success-icon-pop {
+  animation: checkPop 0.55s var(--ease-spring) both;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confettiBurst 0.95s var(--ease-expo) var(--delay, 0ms) forwards;
+}
+
+/* ---------- Demo Account Buttons ---------- */
+.demo-account-btn {
+  transition:
+    transform 0.26s var(--ease-spring),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.26s ease;
+}
+
+.demo-account-btn:hover {
+  border-color: var(--maroon-800);
+  background: var(--maroon-50);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(74, 8, 18, 0.12);
+}
+
+.demo-account-btn:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Footer Links ---------- */
+.pub-footer li a {
+  display: inline-block;
+  transition: color 0.22s ease, transform 0.26s var(--ease-spring);
+}
+
+.pub-footer li a:hover {
+  color: var(--white);
+  padding-left: 0;
+  transform: translateX(6px);
+}
+
+/* ---------- Floating Back-to-Top Button ---------- */
+.back-to-top-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 150;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(145deg, var(--maroon-800), var(--ink-950));
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(74, 8, 18, 0.34);
+  opacity: 0;
+  transform: translateY(18px) scale(0.8);
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.34s var(--ease-spring),
+    box-shadow 0.25s ease;
+}
+
+.back-to-top-btn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top-btn:hover {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 14px 32px rgba(74, 8, 18, 0.45);
+}
+
+.back-to-top-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Cinematic Intro Video Splash ---------- */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #09090B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.74s var(--ease-expo),
+    transform 0.78s var(--ease-expo);
+}
+
+.intro-splash.is-exiting {
+  opacity: 0;
+  transform: scale(1.045);
+  pointer-events: none;
+}
+
+.intro-splash-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.intro-splash-video.is-ready {
+  opacity: 1;
+}
+
+.intro-splash-controls {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: pageEnter 0.55s var(--ease-expo) 0.7s forwards;
+}
+
+.intro-control-btn,
+.intro-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(9, 9, 11, 0.52);
+  backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    transform 0.26s var(--ease-spring);
+}
+
+.intro-control-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+
+.intro-skip-btn {
+  height: 38px;
+  padding: 0 16px;
+}
+
+.intro-control-btn:hover,
+.intro-skip-btn:hover {
+  background: rgba(99, 12, 26, 0.85);
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+.intro-control-btn:active,
+.intro-skip-btn:active {
+  transform: scale(0.95);
+}
+
+.intro-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  z-index: 10;
+}
+
+.intro-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--maroon-700), var(--maroon-500), #FFFFFF);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
+/* ---------- Stagger Utility Enhancement ---------- */
+.stagger-item {
+  opacity: 0;
+  animation: pageEnter 0.56s var(--ease-expo) forwards;
+  animation-delay: calc(var(--stagger, 0) * 80ms);
+}
+
+/* ---------- Mobile & Touch Refinements ---------- */
+@media (max-width: 768px) {
+  .reveal-left,
+  .reveal-right {
+    transform: translateY(18px);
+  }
+  .back-to-top-btn {
+    left: auto;
+    right: 16px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (hover: none) {
+  .card-hover:hover,
+  .stat-card:hover,
+  .pillar-card:hover,
+  .featured-spotlight:hover,
+  .notice-strip-row:hover,
+  .task-row:hover,
+  .contact-tile:hover,
+  .cta-strip:hover,
+  .photo-placeholder:hover,
+  .demo-account-btn:hover,
+  .sidebar-link:hover,
+  .pub-footer li a:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Reduced Motion Respect ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-orb,
+  .hero-grid-pattern,
+  .hero-banner-visual::after,
+  .login-seal-stage::after,
+  .float-slot-1,
+  .float-slot-2,
+  .float-slot-3,
+  .progress-fill::after,
+  .page-hero-band::before,
+  .page-hero-band::after,
+  .cta-strip::before,
+  .committee-hero::before {
+    animation: none !important;
+  }
+  .scroll-progress-bar,
+  .route-transition-bar {
+    display: none !important;
+  }
+}
