@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   Sparkles,
   Camera,
   Users,
+  ChevronDown,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -29,6 +30,39 @@ export default function LandingPage() {
   const { events, committees, orgSettings } = useApp();
   const [activeEvent, setActiveEvent] = useState(null);
   const logoStageRef = useRef(null);
+  const heroSectionRef = useRef(null);
+
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    const updateHeroScroll = () => {
+      const hero = heroSectionRef.current;
+      if (!hero) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const vh = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
+      hero.style.setProperty('--hero-progress', progress.toFixed(4));
+    };
+    updateHeroScroll();
+    window.addEventListener('scroll', updateHeroScroll, { passive: true });
+    window.addEventListener('resize', updateHeroScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateHeroScroll);
+      window.removeEventListener('resize', updateHeroScroll);
+    };
+  }, []);
+
+  const scrollToContent = () => {
+    const target = document.getElementById('showcase');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+    }
+  };
 
   // Showcase recent / highlight events (completed & ongoing first, then newest)
   const recentShowcaseEvents = [...events]
@@ -65,12 +99,13 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="page-transition">
+    <div className="landing-page-root">
       <Navbar />
 
-      {/* Interactive Fluid Silk Hero featuring AMBA_Horizontal.png (Zero dots, zero text, zero buttons) */}
+      {/* Full-Viewport Sticky Hero featuring AMBA_Horizontal.png — fills screen below persistent navbar */}
       <section
-        className="hero-section"
+        ref={heroSectionRef}
+        className="hero-section hero-fullscreen"
         onPointerMove={handleHeroMove}
         onPointerLeave={handleHeroLeave}
       >
@@ -89,10 +124,21 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="hero-scroll-cue"
+          onClick={scrollToContent}
+          aria-label="Scroll down to explore"
+        >
+          <ChevronDown size={22} />
+        </button>
       </section>
 
-      {/* Floating Photo Showcase Section */}
-      <section id="showcase" className="pub-section pub-section-tinted">
+      {/* Scroll-Revealed Content Curtain Sheet */}
+      <div className="landing-content-sheet">
+        {/* Floating Photo Showcase Section */}
+        <section id="showcase" className="pub-section pub-section-tinted">
         <div className="container">
           <Reveal className="flex-between" style={{ marginBottom: 30 }}>
             <div>
@@ -332,6 +378,9 @@ export default function LandingPage() {
         </div>
       </section>
 
+        <Footer />
+      </div>
+
       <Modal
         isOpen={Boolean(activeEvent)}
         onClose={() => setActiveEvent(null)}
@@ -363,8 +412,6 @@ export default function LandingPage() {
           </div>
         )}
       </Modal>
-
-      <Footer />
     </div>
   );
 }

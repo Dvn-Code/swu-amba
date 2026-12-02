@@ -20,8 +20,10 @@ export default function IntroSplash({ onComplete }) {
   const finishIntro = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
+    window.scrollTo(0, 0);
     setExiting(true);
     setTimeout(() => {
+      window.scrollTo(0, 0);
       onComplete?.();
     }, 760);
   }, [onComplete]);

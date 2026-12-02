@@ -1,6 +1,7 @@
+:root { --pub-nav-height: 74px; }
 .pub-navbar { position: sticky; top: 0; z-index: 100; background: var(--glass-white); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-subtle); transition: box-shadow 0.3s var(--ease-smooth); }
 .pub-navbar.scrolled { box-shadow: var(--shadow-sm); }
-.pub-nav-inner { display: flex; align-items: center; justify-content: space-between; height: 74px; gap: 16px; }
+.pub-nav-inner { display: flex; align-items: center; justify-content: space-between; height: var(--pub-nav-height); gap: 16px; }
 .pub-nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .brand-crest {
@@ -259,7 +260,8 @@
   .pub-mobile-quick-cta { display: inline-flex; }
 }
 @media (max-width: 600px) {
-  .pub-nav-inner { height: 62px; gap: 10px; }
+  :root { --pub-nav-height: 62px; }
+  .pub-nav-inner { height: var(--pub-nav-height); gap: 10px; }
   .pub-nav-left { gap: 9px; }
   .pub-nav-left .brand-lockup { gap: 9px; }
   .pub-nav-left .brand-crest { width: 36px; height: 36px; border-radius: 10px; padding: 2px; }
