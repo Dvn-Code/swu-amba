@@ -13,14 +13,16 @@ import {
   EyeOff,
   CheckCircle2,
   X,
+  ChevronDown,
+  ArrowRight,
 } from 'lucide-react';
-import HeroKineticCanvas from '../../components/HeroKineticCanvas';
 import { useApp } from '../../context/AppContext';
 import { DEMO_PASSWORD, ROLES } from '../../data/mockAccounts';
 import ambaSealLogin from '../../../Images/AMBA_Seal_LOGIN.png';
+import ambaBgLogin from '../../../Images/AMBA-BG-LOGIN.png';
 
 export default function LoginPage() {
-  const { users, login, quickLoginById } = useApp();
+  const { users, orgSettings, login, quickLoginById } = useApp();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [showPassword, setShowPassword] = useState(false);
@@ -28,8 +30,11 @@ export default function LoginPage() {
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [error, setError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
-
+  const [demoOpen, setDemoOpen] = useState(false);
   const sealStageRef = useRef(null);
+  const cardRef = useRef(null);
+  const bgPhotoRef = useRef(null);
+
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/portal/dashboard';
@@ -63,32 +68,63 @@ export default function LoginPage() {
     }
   };
 
-  const handlePanelMove = (e) => {
+  const handleKeyState = (e) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
+    }
+  };
+
+  const handleSealMove = (e) => {
     const stage = sealStageRef.current;
     if (!stage || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    const rotateY = nx * 16;
-    const rotateX = -ny * 14;
-    const shiftX = nx * 20;
-    const shiftY = ny * 18;
-
-    stage.style.transform = `perspective(1000px) translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.03)`;
+    const rotateY = nx * 20;
+    const rotateX = -ny * 18;
+    stage.style.transform = `perspective(700px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.06)`;
     stage.classList.add('is-active');
   };
 
-  const handlePanelLeave = () => {
+  const handleSealLeave = () => {
     const stage = sealStageRef.current;
     if (!stage) return;
     stage.style.transform = '';
     stage.classList.remove('is-active');
   };
 
-  const handleKeyState = (e) => {
-    if (typeof e.getModifierState === 'function') {
-      setCapsLockOn(e.getModifierState('CapsLock'));
+  const handleCardMove = (e) => {
+    const card = cardRef.current;
+    if (!card || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
+    card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
+
+    if (!focusedField && window.matchMedia?.('(hover: hover)').matches) {
+      const nx = x / rect.width - 0.5;
+      const ny = y / rect.height - 0.5;
+      const rotY = nx * 7;
+      const rotX = -ny * 6;
+      card.style.setProperty('--tilt-rx', `${rotX.toFixed(2)}deg`);
+      card.style.setProperty('--tilt-ry', `${rotY.toFixed(2)}deg`);
     }
+  };
+
+  const handleCardLeave = () => {
+    const card = cardRef.current;
+    if (!card) return;
+    card.style.setProperty('--tilt-rx', '0deg');
+    card.style.setProperty('--tilt-ry', '0deg');
+  };
+
+  const handlePageMove = (e) => {
+    const bg = bgPhotoRef.current;
+    if (!bg || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    bg.style.transform = `scale(1.08) translate3d(${(-nx * 18).toFixed(1)}px, ${(-ny * 14).toFixed(1)}px, 0)`;
   };
 
   const coreDemoAccounts = users.filter(
@@ -99,40 +135,76 @@ export default function LoginPage() {
     .filter((u) => ['logistics.amba', 'events.amba', 'branding.amba', 'docs.amba', 'jm.madrigal'].includes(u.username));
 
   return (
-    <div className="login-page page-transition">
-      {/* Pure-Visual Brand Panel with AMBA_Seal_LOGIN.png (Zero text) */}
-      <div
-        className="login-brand-panel"
-        onPointerMove={handlePanelMove}
-        onPointerLeave={handlePanelLeave}
-      >
-        <HeroKineticCanvas />
-        <div className="hero-banner-reveal" style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-          <div ref={sealStageRef} className="login-seal-stage">
-            <img
-              src={ambaSealLogin}
-              alt="Southwestern University PHINMA Student Ambassadors Official Seal"
-              className="login-seal-img"
-            />
-          </div>
-        </div>
+    <div className="login-page page-transition" onPointerMove={handlePageMove}>
+      {/* Full-Viewport Parallax Background Photo (Desktop & Mobile) */}
+      <div className="login-bg-stage" aria-hidden="true">
+        <img ref={bgPhotoRef} src={ambaBgLogin} alt="" className="login-bg-photo" />
+        <div className="login-bg-scrim" />
       </div>
 
-      {/* Interactive Sign-In Panel */}
-      <div className="login-form-panel">
-        <div className="flex-between stagger-item" style={{ '--stagger': 0, marginBottom: 18 }}>
-          <Link to="/" className="btn btn-ghost btn-sm" style={{ paddingLeft: 4 }}>
-            <ArrowLeft size={15} /> <span>Back to Website</span>
+      {/* Levitating Spatial Stage */}
+      <div className={`login-float-stage ${focusedField ? 'is-steady' : ''}`}>
+        {/* Detached Floating Glass Top Bar */}
+        <div className="login-floating-dock stagger-item" style={{ '--stagger': 0 }}>
+          <Link to="/" className="login-dock-pill">
+            <ArrowLeft size={14} />
+            <span>Back to Website</span>
           </Link>
-          <span className="badge badge-maroon-soft">Demo Pass: {DEMO_PASSWORD}</span>
+          <span className="login-dock-pill login-dock-pass">
+            <KeyRound size={12} />
+            <span>Demo: {DEMO_PASSWORD}</span>
+          </span>
         </div>
 
-        <span className="section-eyebrow stagger-item" style={{ '--stagger': 0.5 }}>Portal Access</span>
-        <h2 className="stagger-item" style={{ '--stagger': 1.1, fontSize: '1.8rem', marginBottom: 22 }}>
-          Sign In
-        </h2>
+        {/* Centered Levitating Interactive Glass Card */}
+        <div
+          ref={cardRef}
+          className={`login-form-panel ${focusedField ? 'is-form-active' : ''}`}
+          onPointerMove={handleCardMove}
+          onPointerLeave={handleCardLeave}
+        >
+          <div className="login-card-border-beam" aria-hidden="true" />
+          <div className="login-card-surface">
+            <div className="login-card-ribbon" aria-hidden="true" />
+            <div className="login-card-glow" aria-hidden="true" />
 
-        <form onSubmit={handleSubmit} className="stagger-item" style={{ '--stagger': 1.8, marginBottom: 24 }}>
+            <div className="login-card-inner">
+              {/* Official Seal & Portal Title */}
+              <div className="login-card-brand stagger-item" style={{ '--stagger': 0.4 }}>
+                <div
+                  ref={sealStageRef}
+                  className="login-seal-stage"
+                  onPointerMove={handleSealMove}
+                  onPointerLeave={handleSealLeave}
+                >
+                  <img
+                    src={ambaSealLogin}
+                    alt="Southwestern University PHINMA Student Ambassadors Official Seal"
+                    className="login-seal-img"
+                  />
+                </div>
+                <span className="section-eyebrow" style={{ marginBottom: 4 }}>Official Member Portal</span>
+                <h1 className="login-card-title">Member Sign In</h1>
+              </div>
+
+          {matchedAccount && (
+            <div className="login-identity-chip page-transition">
+              <div className="avatar-circle" style={{ width: 34, height: 34, fontSize: '0.74rem' }}>
+                {matchedAccount.initials}
+              </div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--ink-950)', lineHeight: 1.2 }}>
+                  {matchedAccount.fullName}
+                </div>
+                <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                  {matchedAccount.position}
+                </div>
+              </div>
+              <span className="badge badge-maroon">Verified</span>
+            </div>
+          )}
+
+        <form onSubmit={handleSubmit} className="stagger-item" style={{ '--stagger': 1.2, marginBottom: 18 }}>
           {/* Interactive Floating-Label Email / Username Field */}
           <div className="pro-field">
             <div
@@ -263,56 +335,87 @@ export default function LoginPage() {
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary btn-lg btn-block">
-            <Lock size={16} />
-            <span>Sign In to Portal</span>
-          </button>
+          <div className="login-cta-stack">
+            <button type="submit" className="btn btn-primary btn-lg btn-block">
+              <Lock size={16} />
+              <span>Sign In to Portal</span>
+            </button>
+            {orgSettings.recruitmentOpen && (
+              <Link to="/apply" className="btn btn-outline btn-block">
+                <span>Apply as Ambassador</span>
+                <ArrowRight size={15} />
+              </Link>
+            )}
+          </div>
         </form>
 
-        {/* One-Click Demo Accounts */}
-        <div className="stagger-item" style={{ '--stagger': 3, borderTop: '1px solid var(--ink-200)', paddingTop: 18 }}>
-          <div className="flex-between" style={{ marginBottom: 8 }}>
-            <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--maroon-800)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Shield size={13} /> CORE Officers
-            </span>
-          </div>
-          <div className="demo-account-grid" style={{ marginBottom: 14 }}>
-            {coreDemoAccounts.map((acc, idx) => (
-              <button
-                key={acc.id}
-                type="button"
-                className="demo-account-btn stagger-item"
-                style={{ '--stagger': 3.3 + idx * 0.4 }}
-                onClick={() => handleQuickDemo(acc.id)}
-              >
-                <strong>{acc.position} {acc.role === ROLES.SUPER_ADMIN ? '(Super Admin)' : '(Admin)'}</strong>
-                <span>{acc.fullName}</span>
-              </button>
-            ))}
-          </div>
+        {/* Collapsible Quick Demo Accounts */}
+        <button
+          type="button"
+          className={`login-demo-toggle ${demoOpen ? 'is-open' : ''}`}
+          onClick={() => setDemoOpen((o) => !o)}
+          aria-expanded={demoOpen}
+        >
+          <span className="flex-gap" style={{ gap: 7 }}>
+            <Sparkles size={14} className="text-maroon" />
+            <span>Quick Demo Accounts ({coreDemoAccounts.length + ambassadorDemoAccounts.length})</span>
+          </span>
+          <ChevronDown size={16} />
+        </button>
 
-          <div style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-800)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Users size={13} /> Committee Ambassadors
-          </div>
-          <div className="demo-account-grid">
-            {ambassadorDemoAccounts.map((acc, idx) => (
-              <button
-                key={acc.id}
-                type="button"
-                className="demo-account-btn stagger-item"
-                style={{ '--stagger': 4.8 + idx * 0.4 }}
-                onClick={() => handleQuickDemo(acc.id)}
-              >
-                <strong>{acc.position}</strong>
-                <span>{acc.fullName} • {acc.username}</span>
-              </button>
-            ))}
-          </div>
+        {demoOpen && (
+          <div className="login-demo-section page-transition">
+            <div className="flex-between" style={{ marginBottom: 8 }}>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--maroon-800)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Shield size={13} /> CORE Officers
+              </span>
+            </div>
+            <div className="demo-account-grid" style={{ marginBottom: 14 }}>
+              {coreDemoAccounts.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  className="demo-account-btn"
+                  onClick={() => handleQuickDemo(acc.id)}
+                >
+                  <strong>{acc.position} {acc.role === ROLES.SUPER_ADMIN ? '(Super Admin)' : '(Admin)'}</strong>
+                  <span>{acc.fullName}</span>
+                </button>
+              ))}
+            </div>
 
-          <p className="text-muted" style={{ fontSize: '0.78rem', marginTop: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={13} /> New applicant? <Link to="/apply" className="text-maroon" style={{ fontWeight: 700 }}>Apply as Ambassador</Link>
-          </p>
+            <div style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink-800)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Users size={13} /> Committee Ambassadors
+            </div>
+            <div className="demo-account-grid">
+              {ambassadorDemoAccounts.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  className="demo-account-btn"
+                  onClick={() => handleQuickDemo(acc.id)}
+                >
+                  <strong>{acc.position}</strong>
+                  <span>{acc.fullName} • {acc.username}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+              <div className="login-card-foot">
+                <span className="flex-gap" style={{ gap: 6 }}>
+                  <span className="live-indicator" />
+                  <span>SWU PHINMA • {orgSettings.academicYear}</span>
+                </span>
+                <span>Secure Portal</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* Breathing Ground Shadow Beneath the Levitating Card */}
+        <div className="login-float-shadow" aria-hidden="true" />
       </div>
     </div>
   );
