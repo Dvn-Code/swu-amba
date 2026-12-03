@@ -199,7 +199,13 @@ export default function PortalLayout() {
 
         <div className="sidebar-footer">
           <div className="sidebar-user">
-            <div className="avatar-circle">{currentUser.initials}</div>
+            <div className="avatar-circle">
+              {currentUser.avatarImage ? (
+                <img src={currentUser.avatarImage} alt={currentUser.fullName} />
+              ) : (
+                currentUser.initials
+              )}
+            </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {currentUser.fullName}

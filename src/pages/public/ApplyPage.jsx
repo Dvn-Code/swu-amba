@@ -3,9 +3,32 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, FileCheck, CheckCircle2, Package, Calendar, Sparkles, Camera, Lock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import HeroKineticCanvas from '../../components/HeroKineticCanvas';
+import InteractivePhotoStage from '../../components/InteractivePhotoStage';
 import { Reveal, SuccessCelebration } from '../../components/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { SWU_COLLEGES, YEAR_LEVELS } from '../../data/mockData';
+
+const JOURNEY_STEPS = [
+  {
+    num: '01',
+    title: 'CORE Screening',
+    subtitle: 'Credentials & fit',
+    tip: 'Highlight your communication strengths and preferred committee.',
+  },
+  {
+    num: '02',
+    title: 'Panel Interview',
+    subtitle: 'Tour simulation',
+    tip: 'Introduce SWU PHINMA warmly with poise and confidence.',
+  },
+  {
+    num: '03',
+    title: 'Onboarding',
+    subtitle: 'Maroon regalia',
+    tip: 'Start as a Probationary Ambassador with officer mentorship.',
+  },
+];
 
 const COMMITTEE_ICONS = {
   logistics: Package,
@@ -31,6 +54,27 @@ export default function ApplyPage() {
   const { committees, orgSettings, submitApplication, requestConfirm } = useApp();
   const [form, setForm] = useState(EMPTY_FORM);
   const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [activeStep, setActiveStep] = useState(0);
+  const siteMedia = orgSettings.siteMedia || {};
+
+  const applySlides = [
+    {
+      id: 'app-1',
+      tag: 'SWU PHINMA',
+      title: 'Lead With Poise',
+      subtitle: 'Tours, summits & flagships.',
+      image: siteMedia.landingHeroPhoto || null,
+      tone: 'maroon',
+    },
+    {
+      id: 'app-2',
+      tag: 'COMMITTEES',
+      title: 'Find Your Unit',
+      subtitle: 'Logistics • Events • Branding • Docs',
+      image: siteMedia.aboutRegaliaPhoto || null,
+      tone: 'ink',
+    },
+  ];
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -69,31 +113,19 @@ export default function ApplyPage() {
     <div className="page-transition">
       <Navbar />
 
-      {/* Editorial Header */}
+      {/* Editorial Header with Fluid Silk Kinetic Canvas */}
       <section className="page-hero-band">
-        <div className="container page-hero-split">
-          <div>
-            <span className="badge badge-maroon-soft stagger-item" style={{ '--stagger': 0 }}>
-              <span className="live-indicator" /> {orgSettings.academicYear} Recruitment
-            </span>
-            <h1 className="stagger-item" style={{ '--stagger': 1 }}>
-              Apply as Ambassador
-            </h1>
-            <p className="stagger-item" style={{ '--stagger': 2 }}>
-              Join Southwestern University PHINMA’s premier student leadership corps.
-            </p>
-          </div>
-
-          <div className="page-hero-metrics stagger-item" style={{ '--stagger': 2.5 }}>
-            <div className="hero-metric-pill">
-              <strong>{orgSettings.recruitmentOpen ? 'OPEN' : 'CLOSED'}</strong>
-              <span>Cohort Status</span>
-            </div>
-            <div className="hero-metric-pill">
-              <strong>{committees.length}</strong>
-              <span>Committees</span>
-            </div>
-          </div>
+        <HeroKineticCanvas />
+        <div className="container">
+          <span className="badge badge-maroon-soft stagger-item" style={{ '--stagger': 0 }}>
+            <span className="live-indicator" /> {orgSettings.academicYear}
+          </span>
+          <h1 className="stagger-item" style={{ '--stagger': 1 }}>
+            Apply as Ambassador
+          </h1>
+          <p className="stagger-item" style={{ '--stagger': 2 }}>
+            Join Southwestern University PHINMA’s student leadership corps.
+          </p>
         </div>
       </section>
 
@@ -308,33 +340,41 @@ export default function ApplyPage() {
             )}
           </Reveal>
 
-          {/* Visual 3-Step Journey Sidebar */}
+          {/* Visual Transition Stage & Interactive 3-Step Journey Sidebar */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <Reveal direction="right" delay={120}>
+            <Reveal direction="right" delay={60}>
+              <InteractivePhotoStage slides={applySlides} height={220} compact />
+            </Reveal>
+
+            <Reveal direction="right" delay={140}>
               <div className="card card-dark">
-                <span className="badge badge-dark-glass" style={{ marginBottom: 14 }}>3-Step Selection</span>
+                <div className="flex-between" style={{ marginBottom: 14 }}>
+                  <span className="badge badge-dark-glass">3-Step Selection</span>
+                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.58)' }}>Tap a step</span>
+                </div>
                 <div className="journey-timeline">
-                  <div className="journey-step">
-                    <span className="journey-num">01</span>
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.9rem' }}>CORE Screening</strong>
-                      <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.68)' }}>Credentials & committee fit</span>
-                    </div>
-                  </div>
-                  <div className="journey-step">
-                    <span className="journey-num">02</span>
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.9rem' }}>Panel Interview</strong>
-                      <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.68)' }}>Campus tour simulation</span>
-                    </div>
-                  </div>
-                  <div className="journey-step">
-                    <span className="journey-num">03</span>
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.9rem' }}>Onboarding</strong>
-                      <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.68)' }}>Committee & maroon regalia</span>
-                    </div>
-                  </div>
+                  {JOURNEY_STEPS.map((step, idx) => {
+                    const isOpen = activeStep === idx;
+                    return (
+                      <button
+                        key={step.num}
+                        type="button"
+                        className={`journey-step journey-step-btn ${isOpen ? 'is-active' : ''}`}
+                        onClick={() => setActiveStep(idx)}
+                      >
+                        <span className="journey-num">{step.num}</span>
+                        <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                          <strong style={{ display: 'block', fontSize: '0.9rem', color: '#FFFFFF' }}>{step.title}</strong>
+                          <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.68)' }}>{step.subtitle}</span>
+                          {isOpen && (
+                            <div className="journey-tip page-transition">
+                              {step.tip}
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </Reveal>

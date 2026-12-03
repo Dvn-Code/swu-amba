@@ -9,6 +9,9 @@ import {
   INITIAL_APPLICATIONS,
   INITIAL_LOA_REQUESTS,
   INITIAL_ORG_SETTINGS,
+  INITIAL_SHOWCASE_POSTS,
+  INITIAL_AWARDS,
+  INITIAL_FLAGSHIP_EVENTS,
 } from '../data/mockData';
 
 const STORAGE_KEY = 'swu_phinma_ambassador_platform_v8';
@@ -44,6 +47,9 @@ export function AppProvider({ children }) {
   const [applications, setApplications] = useState(saved?.applications || INITIAL_APPLICATIONS);
   const [loaRequests, setLoaRequests] = useState(saved?.loaRequests || INITIAL_LOA_REQUESTS);
   const [orgSettings, setOrgSettings] = useState(saved?.orgSettings || INITIAL_ORG_SETTINGS);
+  const [showcasePosts, setShowcasePosts] = useState(saved?.showcasePosts || INITIAL_SHOWCASE_POSTS);
+  const [awards, setAwards] = useState(saved?.awards || INITIAL_AWARDS);
+  const [flagshipEvents, setFlagshipEvents] = useState(saved?.flagshipEvents || INITIAL_FLAGSHIP_EVENTS);
   const [dutyResetHistory, setDutyResetHistory] = useState(saved?.dutyResetHistory || []);
   const [currentUserId, setCurrentUserId] = useState(saved?.currentUserId || null);
   const [toasts, setToasts] = useState([]);
@@ -86,6 +92,9 @@ export function AppProvider({ children }) {
           applications,
           loaRequests,
           orgSettings,
+          showcasePosts,
+          awards,
+          flagshipEvents,
           dutyResetHistory,
           currentUserId,
         })
@@ -93,7 +102,7 @@ export function AppProvider({ children }) {
     } catch {
       // Ignore storage quota errors
     }
-  }, [users, events, announcements, dutyRecords, tasks, applications, loaRequests, orgSettings, dutyResetHistory, currentUserId]);
+  }, [users, events, announcements, dutyRecords, tasks, applications, loaRequests, orgSettings, showcasePosts, awards, flagshipEvents, dutyResetHistory, currentUserId]);
 
   const addToast = useCallback((message, variant = 'dark') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -228,9 +237,30 @@ export function AppProvider({ children }) {
       date: new Date().toISOString().slice(0, 10),
       pinned: Boolean(data.pinned),
       content: data.content,
+      image: data.image || null,
     };
     setAnnouncements((prev) => [created, ...prev]);
     addToast('Announcement published.', 'maroon');
+  };
+
+  const updateAnnouncement = (id, data) => {
+    const committeeObj = COMMITTEES.find((c) => c.id === data.committeeId);
+    setAnnouncements((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              ...data,
+              audience: data.committeeId
+                ? committeeObj
+                  ? committeeObj.name
+                  : 'All Committees'
+                : a.audience,
+            }
+          : a
+      )
+    );
+    addToast('Announcement updated.', 'maroon');
   };
 
   const togglePinAnnouncement = (id) => {
@@ -362,7 +392,22 @@ export function AppProvider({ children }) {
   };
 
   const updateUser = (userId, updates) => {
-    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...updates } : u)));
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (u.id !== userId) return u;
+        const next = { ...u, ...updates };
+        if (updates.fullName && !updates.initials) {
+          const derived = updates.fullName
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((s) => s[0].toUpperCase())
+            .join('');
+          if (derived) next.initials = derived;
+        }
+        return next;
+      })
+    );
     addToast('Account updated.', 'maroon');
   };
 
@@ -392,6 +437,25 @@ export function AppProvider({ children }) {
   const updateOrgSettings = (updates) => {
     setOrgSettings((prev) => ({ ...prev, ...updates }));
     addToast('Organization settings updated.', 'maroon');
+  };
+
+  const updateSiteMedia = (slotKey, imageDataUrl, label = 'Website photo') => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) {
+      addToast('Only Super Admins can update website pictures.', 'dark');
+      return false;
+    }
+    setOrgSettings((prev) => ({
+      ...prev,
+      siteMedia: {
+        ...(prev.siteMedia || {}),
+        [slotKey]: imageDataUrl || null,
+      },
+    }));
+    addToast(
+      imageDataUrl ? `${label} updated.` : `${label} reset to default placeholder.`,
+      imageDataUrl ? 'maroon' : 'dark'
+    );
+    return true;
   };
 
   const setRecruitmentOpen = (isOpen) => {
@@ -540,6 +604,151 @@ export function AppProvider({ children }) {
     return true;
   };
 
+  const canCurrentUserPost = () =>
+    Boolean(
+      currentUser &&
+        (currentUser.role === ROLES.SUPER_ADMIN ||
+          currentUser.isAdviser ||
+          (currentUser.committeeId === 'branding-content' && currentUser.isCommitteeHead) ||
+          ['President', 'Vice-President', 'Secretary', 'Student Ambassador Adviser'].includes(
+            currentUser.position
+          ))
+    );
+
+  const createShowcasePost = ({ caption, location = '', image = null }) => {
+    if (!canCurrentUserPost()) {
+      addToast('Only Super Admin, President, Vice-President, Secretary, or Branding & Content Heads can create posts.', 'dark');
+      return null;
+    }
+    const created = {
+      id: `post-${Date.now()}`,
+      authorName: 'SWU PHINMA Student Ambassadors',
+      postedBy: `${currentUser.fullName} (${currentUser.position})`,
+      location: location.trim(),
+      createdAt: new Date().toISOString().slice(0, 10),
+      caption: caption.trim(),
+      image: image || null,
+      photoTag: 'EVENT HIGHLIGHT',
+      likes: 0,
+      likedByMe: false,
+      comments: [],
+    };
+    setShowcasePosts((prev) => [created, ...prev]);
+    addToast('Showcase post published to the Landing Page.', 'maroon');
+    return created;
+  };
+
+  const deleteShowcasePost = (postId) => {
+    if (!canCurrentUserPost()) {
+      addToast('You do not have permission to delete showcase posts.', 'dark');
+      return false;
+    }
+    setShowcasePosts((prev) => prev.filter((p) => p.id !== postId));
+    addToast('Showcase post deleted.');
+    return true;
+  };
+
+  const togglePostReaction = (postId) => {
+    setShowcasePosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const legacyTotal = post.reactions
+          ? Object.values(post.reactions).reduce((s, n) => s + Number(n || 0), 0)
+          : 0;
+        const currentLikes = typeof post.likes === 'number' ? post.likes : legacyTotal;
+        const wasLiked = Boolean(post.likedByMe || post.userReaction);
+        return {
+          ...post,
+          likes: wasLiked ? Math.max(0, currentLikes - 1) : currentLikes + 1,
+          likedByMe: !wasLiked,
+          userReaction: null,
+        };
+      })
+    );
+  };
+
+  const addPostComment = (postId, { authorName = '', text = '' }) => {
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return false;
+    const resolvedName = currentUser
+      ? currentUser.fullName
+      : String(authorName || '').trim() || 'SWU Visitor';
+    const resolvedRole = currentUser ? currentUser.position : 'Campus Visitor';
+    const newComment = {
+      id: `cmt-${Date.now()}`,
+      authorName: resolvedName,
+      authorRole: resolvedRole,
+      authorAvatar: currentUser?.avatarImage || null,
+      text: cleanText,
+      createdAt: new Date().toISOString().slice(0, 10),
+    };
+    setShowcasePosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? { ...post, comments: [...(post.comments || []), newComment] }
+          : post
+      )
+    );
+    return true;
+  };
+
+  const deletePostComment = (postId, commentId) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) return false;
+    setShowcasePosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? { ...post, comments: (post.comments || []).filter((c) => c.id !== commentId) }
+          : post
+      )
+    );
+    addToast('Comment removed.');
+    return true;
+  };
+
+  const saveAward = (data) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) {
+      addToast('Only Super Admins can manage Awards & Certificates.', 'dark');
+      return false;
+    }
+    if (data.id) {
+      setAwards((prev) => prev.map((a) => (a.id === data.id ? { ...a, ...data } : a)));
+      addToast(`Updated award "${data.title}".`, 'maroon');
+    } else {
+      setAwards((prev) => [{ ...data, id: `awd-${Date.now()}` }, ...prev]);
+      addToast(`Added award "${data.title}".`, 'maroon');
+    }
+    return true;
+  };
+
+  const deleteAward = (awardId) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) return false;
+    setAwards((prev) => prev.filter((a) => a.id !== awardId));
+    addToast('Award removed.');
+    return true;
+  };
+
+  const saveFlagshipEvent = (data) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) {
+      addToast('Only Super Admins can manage SWU Flagship Events.', 'dark');
+      return false;
+    }
+    if (data.id) {
+      setFlagshipEvents((prev) => prev.map((e) => (e.id === data.id ? { ...e, ...data } : e)));
+      addToast(`Updated flagship event "${data.title}".`, 'maroon');
+    } else {
+      setFlagshipEvents((prev) => [{ ...data, id: `flg-${Date.now()}` }, ...prev]);
+      addToast(`Added flagship event "${data.title}".`, 'maroon');
+    }
+    return true;
+  };
+
+  const deleteFlagshipEvent = (flagshipId) => {
+    if (!currentUser || currentUser.role !== ROLES.SUPER_ADMIN) return false;
+    setFlagshipEvents((prev) => prev.filter((e) => e.id !== flagshipId));
+    addToast('Flagship event removed.');
+    return true;
+  };
+
   const resetDemoData = () => {
     localStorage.removeItem(STORAGE_KEY);
     setUsers(INITIAL_ACCOUNTS);
@@ -550,6 +759,9 @@ export function AppProvider({ children }) {
     setApplications(INITIAL_APPLICATIONS);
     setLoaRequests(INITIAL_LOA_REQUESTS);
     setOrgSettings(INITIAL_ORG_SETTINGS);
+    setShowcasePosts(INITIAL_SHOWCASE_POSTS);
+    setAwards(INITIAL_AWARDS);
+    setFlagshipEvents(INITIAL_FLAGSHIP_EVENTS);
     setDutyResetHistory([]);
     addToast('Demo data reset to defaults.', 'maroon');
   };
@@ -571,6 +783,15 @@ export function AppProvider({ children }) {
   const canManageTasks = Boolean(
     currentUser && (isAdminOrAbove || currentUser.isCommitteeHead)
   );
+  const canCreatePost = Boolean(
+    currentUser &&
+      (currentUser.role === ROLES.SUPER_ADMIN ||
+        currentUser.isAdviser ||
+        (currentUser.committeeId === 'branding-content' && currentUser.isCommitteeHead) ||
+        ['President', 'Vice-President', 'Secretary', 'Student Ambassador Adviser'].includes(
+          currentUser.position
+        ))
+  );
 
   return (
     <AppContext.Provider
@@ -583,6 +804,9 @@ export function AppProvider({ children }) {
         applications,
         loaRequests,
         orgSettings,
+        showcasePosts,
+        awards,
+        flagshipEvents,
         dutyResetHistory,
         committees: COMMITTEES,
         currentUser,
@@ -593,6 +817,7 @@ export function AppProvider({ children }) {
         canApproveDuty,
         canViewAllDuties,
         canManageTasks,
+        canCreatePost,
         toasts,
         addToast,
         dismissToast,
@@ -607,6 +832,7 @@ export function AppProvider({ children }) {
         saveEvent,
         deleteEvent,
         createAnnouncement,
+        updateAnnouncement,
         togglePinAnnouncement,
         deleteAnnouncement,
         createTask,
@@ -623,7 +849,17 @@ export function AppProvider({ children }) {
         reviewLoaRequest,
         resetDutyHours,
         updateOrgSettings,
+        updateSiteMedia,
         setRecruitmentOpen,
+        createShowcasePost,
+        deleteShowcasePost,
+        togglePostReaction,
+        addPostComment,
+        deletePostComment,
+        saveAward,
+        deleteAward,
+        saveFlagshipEvent,
+        deleteFlagshipEvent,
         resetDemoData,
       }}
     >

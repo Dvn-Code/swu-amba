@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { MapPin, Clock, Mail, Phone, Send, Compass, Users, Award, MessageSquare } from 'lucide-react';
+import { MapPin, Clock, Mail, Phone, Send, Compass, Users, Award, MessageSquare, Copy, Check } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import PhotoPlaceholder from '../../components/PhotoPlaceholder';
-import { Reveal, TiltCard, SuccessCelebration } from '../../components/MotionPrimitives';
+import HeroKineticCanvas from '../../components/HeroKineticCanvas';
+import InteractivePhotoStage from '../../components/InteractivePhotoStage';
+import { Reveal, SuccessCelebration } from '../../components/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 
 const REQUEST_TYPES = [
@@ -22,6 +23,42 @@ export default function ContactPage() {
     message: '',
   });
   const [sent, setSent] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
+  const siteMedia = orgSettings.siteMedia || {};
+
+  const contactSlides = [
+    {
+      id: 'cnt-1',
+      tag: 'URGELLO CAMPUS HQ',
+      title: 'Student Ambassadors Office',
+      subtitle: 'Marketing Department • Main Building',
+      image: siteMedia.contactHqPhoto || null,
+      tone: 'maroon',
+    },
+    {
+      id: 'cnt-2',
+      tag: 'GUIDED TOURS',
+      title: 'Campus Visits',
+      subtitle: 'Schools, families & guests.',
+      image: siteMedia.landingCampusToursPhoto || null,
+      tone: 'ink',
+    },
+    {
+      id: 'cnt-3',
+      tag: 'PROTOCOL',
+      title: 'Event Ushers',
+      subtitle: 'Diplomatic hospitality.',
+      image: siteMedia.landingProtocolPhoto || null,
+      tone: 'crimson',
+    },
+  ];
+
+  const handleCopy = (key, value, label) => {
+    navigator.clipboard?.writeText?.(value);
+    setCopiedKey(key);
+    addToast(`${label} copied to clipboard.`, 'maroon');
+    setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1800);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -33,8 +70,9 @@ export default function ContactPage() {
     <div className="page-transition">
       <Navbar />
 
-      {/* Editorial Header */}
+      {/* Editorial Header with Fluid Silk Kinetic Canvas */}
       <section className="page-hero-band">
+        <HeroKineticCanvas />
         <div className="container page-hero-split">
           <div>
             <span className="badge badge-maroon-soft stagger-item" style={{ '--stagger': 0 }}>
@@ -44,7 +82,7 @@ export default function ContactPage() {
               Contact & Bookings
             </h1>
             <p className="stagger-item" style={{ '--stagger': 2 }}>
-              Book guided campus tours, event protocol teams, or connect with our office.
+              Book campus tours, event ushers, or reach our office.
             </p>
           </div>
         </div>
@@ -81,36 +119,47 @@ export default function ContactPage() {
             <Reveal direction="left" delay={180}>
               <div className="contact-tile">
                 <div className="stat-card-icon"><Mail size={18} /></div>
-                <div>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="text-muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                     Email
                   </div>
                   <strong style={{ fontSize: '0.92rem' }}>{orgSettings.officeEmail}</strong>
                 </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => handleCopy('email', orgSettings.officeEmail, 'Email address')}
+                  title="Copy email"
+                  aria-label="Copy email address"
+                >
+                  {copiedKey === 'email' ? <Check size={15} className="text-maroon" /> : <Copy size={15} />}
+                </button>
               </div>
             </Reveal>
 
             <Reveal direction="left" delay={260}>
               <div className="contact-tile">
                 <div className="stat-card-icon"><Phone size={18} /></div>
-                <div>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="text-muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                     Phone
                   </div>
                   <strong style={{ fontSize: '0.92rem' }}>{orgSettings.officePhone}</strong>
                 </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => handleCopy('phone', orgSettings.officePhone, 'Phone number')}
+                  title="Copy phone number"
+                  aria-label="Copy phone number"
+                >
+                  {copiedKey === 'phone' ? <Check size={15} className="text-maroon" /> : <Copy size={15} />}
+                </button>
               </div>
             </Reveal>
 
             <Reveal direction="left" delay={330}>
-              <TiltCard maxTilt={4}>
-                <PhotoPlaceholder
-                  tag="URGELLO CAMPUS"
-                  title="Student Ambassadors HQ"
-                  dimensions="800 × 450 px"
-                  style={{ minHeight: 165 }}
-                />
-              </TiltCard>
+              <InteractivePhotoStage slides={contactSlides} height={225} compact />
             </Reveal>
           </div>
 

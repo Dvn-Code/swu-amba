@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function Modal({ isOpen, onClose, title, subtitle, size = 'md', children, footer }) {
@@ -13,7 +14,7 @@ export default function Modal({ isOpen, onClose, title, subtitle, size = 'md', c
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       onClick={(e) => {
@@ -36,6 +37,7 @@ export default function Modal({ isOpen, onClose, title, subtitle, size = 'md', c
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

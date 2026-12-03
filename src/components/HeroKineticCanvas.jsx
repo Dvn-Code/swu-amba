@@ -18,8 +18,10 @@ export default function HeroKineticCanvas() {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
     let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     let rafId = null;
+    let isVisible = true;
+    let lastFrameTime = 0;
 
     // Smoothly interpolated pointer coordinates for velvety motion
     const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, strength: 0 };
@@ -30,7 +32,7 @@ export default function HeroKineticCanvas() {
       if (!parent) return;
       width = parent.clientWidth;
       height = parent.clientHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -55,7 +57,7 @@ export default function HeroKineticCanvas() {
       fillBot,
       edgeStroke,
     }) => {
-      const steps = 44;
+      const steps = 22;
       const dx = (width + 80) / steps;
       const baseY = height * yRatio;
       const topPts = [];
@@ -132,6 +134,16 @@ export default function HeroKineticCanvas() {
     };
 
     const renderFrame = (timeMs) => {
+      if (!isVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
+      if (!reducedMotion && timeMs - lastFrameTime < 30) {
+        rafId = requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastFrameTime = timeMs;
+
       const t = reducedMotion ? 1.2 : timeMs * 0.001;
       ctx.clearRect(0, 0, width, height);
 
@@ -248,18 +260,40 @@ export default function HeroKineticCanvas() {
       });
     };
 
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) startLoop();
+      },
+      { threshold: 0.01 }
+    );
+
+    const onVisChange = () => {
+      if (!document.hidden && isVisible) startLoop();
+    };
+
     const parent = canvas.parentElement;
     resize();
-    window.addEventListener('resize', resize);
+    if (parent) observer.observe(parent);
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', onVisChange);
     parent?.addEventListener('pointermove', handlePointerMove, { passive: true });
     parent?.addEventListener('pointerleave', handlePointerLeave);
     parent?.addEventListener('pointerdown', handlePointerDown);
 
-    rafId = requestAnimationFrame(renderFrame);
+    startLoop();
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisChange);
       parent?.removeEventListener('pointermove', handlePointerMove);
       parent?.removeEventListener('pointerleave', handlePointerLeave);
       parent?.removeEventListener('pointerdown', handlePointerDown);

@@ -227,10 +227,9 @@
 /* ---------- Scroll-Triggered Reveal System ---------- */
 .reveal {
   opacity: 0;
-  will-change: transform, opacity;
   transition:
-    opacity 0.68s var(--ease-expo),
-    transform 0.72s var(--ease-expo);
+    opacity 0.52s var(--ease-expo),
+    transform 0.56s var(--ease-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -251,9 +250,7 @@
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(60px);
   z-index: 1;
-  animation: floatOrb 12s ease-in-out infinite;
 }
 
 .hero-orb-1 {
@@ -365,15 +362,7 @@
 }
 
 .page-hero-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 42px 42px;
-  pointer-events: none;
-  animation: gridDrift 30s linear infinite;
+  display: none;
 }
 
 .page-hero-band::after {
@@ -384,10 +373,8 @@
   right: -60px;
   top: -120px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(150, 26, 46, 0.45) 0%, transparent 70%);
-  filter: blur(45px);
+  background: radial-gradient(circle, rgba(150, 26, 46, 0.22) 0%, transparent 70%);
   pointer-events: none;
-  animation: floatOrb 14s ease-in-out infinite;
 }
 
 .page-hero-band > .container {
@@ -604,8 +591,7 @@
 /* 3D Tilt Wrapper */
 .tilt-card {
   transform-style: preserve-3d;
-  transition: transform 0.22s var(--ease-snappy), box-shadow 0.32s var(--ease-expo);
-  will-change: transform;
+  transition: transform 0.22s var(--ease-snappy), box-shadow 0.28s var(--ease-expo);
 }
 
 /* ---------- Photo Placeholders Interactive Sheen ---------- */
@@ -769,10 +755,8 @@
   right: -80px;
   top: -120px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 28, 51, 0.45) 0%, transparent 70%);
-  filter: blur(40px);
+  background: radial-gradient(circle, rgba(168, 28, 51, 0.32) 0%, transparent 70%);
   pointer-events: none;
-  animation: floatOrb 12s ease-in-out infinite;
 }
 
 .cta-strip > *,

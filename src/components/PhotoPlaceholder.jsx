@@ -1,10 +1,8 @@
 import React from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import ambaEmblem from '../../Images/AMBA-Emblem.png';
 
 export default function PhotoPlaceholder({
-  tag = 'PHOTO SLOT',
-  title = 'Organization Photograph',
-  dimensions = '800 × 600 px',
+  title = 'SWU PHINMA Student Ambassadors',
   variant = 'dark',
   className = '',
   style = {},
@@ -12,23 +10,37 @@ export default function PhotoPlaceholder({
 }) {
   if (imageSrc) {
     return (
-      <div className={`photo-placeholder ${className}`} style={{ padding: 0, border: 'none', ...style }}>
-        <img src={imageSrc} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+      <div className={`photo-placeholder has-image ${className}`} style={{ padding: 0, border: 'none', ...style }}>
+        <img
+          src={imageSrc}
+          alt={title}
+          loading="lazy"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+          }}
+        />
       </div>
     );
   }
 
   return (
     <div
-      className={`photo-placeholder ${variant === 'light' ? 'light' : ''} ${className}`}
+      className={`photo-placeholder photo-emblem-fallback ${variant === 'light' ? 'light' : ''} ${className}`}
       style={style}
       role="img"
-      aria-label={`${title} placeholder`}
+      aria-label={title}
     >
-      <span className="slot-tag">{tag}</span>
-      <ImageIcon size={28} strokeWidth={1.6} style={{ opacity: 0.78 }} />
-      <strong style={{ fontSize: '0.96rem', fontFamily: 'var(--font-display)' }}>{title}</strong>
-      <span className="slot-dim">Replaceable Image Area • {dimensions}</span>
+      <img
+        src={ambaEmblem}
+        alt={title}
+        loading="lazy"
+        className="photo-emblem-img"
+      />
     </div>
   );
 }

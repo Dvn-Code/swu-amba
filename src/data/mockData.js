@@ -611,4 +611,128 @@ export const INITIAL_ORG_SETTINGS = {
   officeLocation: 'Marketing Department — Student Ambassadors Office, Main Building, Urgello St., Sambag 1, Cebu City',
   officeEmail: 'ambassadors@swu.edu.ph',
   officePhone: '(032) 415-5555 loc. 142',
+  siteMedia: {
+    landingHeroPhoto: null,
+    landingCampusToursPhoto: null,
+    landingProtocolPhoto: null,
+    aboutRegaliaPhoto: null,
+    contactHqPhoto: null,
+  },
 };
+
+export const INITIAL_SHOWCASE_POSTS = [
+  {
+    id: 'post-001',
+    authorName: 'SWU PHINMA Student Ambassadors',
+    postedBy: 'Chen Llanto (Student Ambassador Adviser)',
+    location: 'PHINMA Hall, Urgello Campus',
+    createdAt: '2026-12-01',
+    caption:
+      'What a proud moment welcoming over 600 incoming Senior High School students and families during our Cobra Open House & Campus Tour! Maroon regalia on full display as our ambassadors guided guests across all colleges.',
+    image: null,
+    photoTag: 'COBRA OPEN HOUSE',
+    likes: 82,
+    likedByMe: false,
+    comments: [
+      {
+        id: 'cmt-101',
+        authorName: 'Rubert Escober',
+        authorRole: 'President',
+        text: 'Incredible teamwork from Logistics, Events, Branding, and Documentation! Proud of every ambassador on shift.',
+        createdAt: '2026-12-01',
+      },
+      {
+        id: 'cmt-102',
+        authorName: 'Kieth Gilbuena',
+        authorRole: 'Secretary',
+        text: 'Best turnout this academic year! Welcome future Cobras!',
+        createdAt: '2026-12-01',
+      },
+    ],
+  },
+  {
+    id: 'post-002',
+    authorName: 'SWU PHINMA Student Ambassadors',
+    postedBy: 'Rubert Escober (President)',
+    location: 'SWU PHINMA Amphitheater',
+    createdAt: '2026-11-24',
+    caption:
+      'Diplomatic Hospitality & Protocol Workshop complete! Our newest cohort practiced VIP ushering, institutional briefings, and public speaking in preparation for this semester’s university summits.',
+    image: null,
+    photoTag: 'PROTOCOL WORKSHOP',
+    likes: 56,
+    likedByMe: false,
+    comments: [
+      {
+        id: 'cmt-201',
+        authorName: 'Noel Condor',
+        authorRole: 'Vice-President',
+        text: 'Sharpening the Cobra Standard one session at a time!',
+        createdAt: '2026-11-24',
+      },
+    ],
+  },
+];
+
+export const INITIAL_AWARDS = [
+  {
+    id: 'awd-001',
+    title: 'Outstanding Student Organization Award',
+    category: 'Certificate of Excellence',
+    issuer: 'Southwestern University PHINMA',
+    date: 'AY 2025–2026',
+    description:
+      'Awarded for exemplary institutional representation, student leadership, and diplomatic hospitality across university-wide events.',
+    image: null,
+  },
+  {
+    id: 'awd-002',
+    title: 'Marketing Department Service Distinction',
+    category: 'Certificate of Recognition',
+    issuer: 'SWU PHINMA Marketing Department',
+    date: '2026',
+    description:
+      'Recognized for exceptional support in campus tours, school-to-school promotions, and recruitment campaigns across Cebu.',
+    image: null,
+  },
+  {
+    id: 'awd-003',
+    title: 'Cobra Leadership & Protocol Citation',
+    category: 'Leadership Certificate',
+    issuer: 'Office of Student Affairs',
+    date: '2026',
+    description:
+      'Commendation for professional ushering, VIP guest relations, and operational excellence during major university summits.',
+    image: null,
+  },
+];
+
+export const INITIAL_FLAGSHIP_EVENTS = [
+  {
+    id: 'flg-001',
+    title: 'SIGLAKAS',
+    tag: 'Annual Intramurals & Sports Fest',
+    season: 'University Flagship',
+    summary:
+      'SWU PHINMA’s biggest celebration of athleticism, teamwork, and Cobra pride—featuring Ambassadors in VIP protocol, parade marshaling, and live documentation.',
+    image: null,
+  },
+  {
+    id: 'flg-002',
+    title: 'MUNDO GRANATE',
+    tag: 'Maroon Pride & Campus Festival',
+    season: 'Signature Celebration',
+    summary:
+      'The iconic maroon-and-white university festival uniting every college in music, culture, and student excellence across the Urgello Campus.',
+    image: null,
+  },
+  {
+    id: 'flg-003',
+    title: 'SWU NEXT',
+    tag: 'Institutional Showcase & Open House',
+    season: 'Premier Recruitment',
+    summary:
+      'Southwestern University PHINMA’s flagship future-ready campus experience welcoming incoming Cobras, partner schools, and visiting families.',
+    image: null,
+  },
+];

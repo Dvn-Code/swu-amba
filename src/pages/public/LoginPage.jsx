@@ -190,7 +190,11 @@ export default function LoginPage() {
           {matchedAccount && (
             <div className="login-identity-chip page-transition">
               <div className="avatar-circle" style={{ width: 34, height: 34, fontSize: '0.74rem' }}>
-                {matchedAccount.initials}
+                {matchedAccount.avatarImage ? (
+                  <img src={matchedAccount.avatarImage} alt={matchedAccount.fullName} />
+                ) : (
+                  matchedAccount.initials
+                )}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: '0.84rem', color: 'var(--ink-950)', lineHeight: 1.2 }}>

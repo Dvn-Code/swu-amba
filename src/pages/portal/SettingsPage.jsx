@@ -1,7 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Save, RotateCcw, Calendar } from 'lucide-react';
+import { Shield, Save, RotateCcw, Calendar, Image as ImageIcon, Upload, Trash2 } from 'lucide-react';
 import Modal from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
+import { compressImageFile } from '../../utils/imageUpload';
+
+const SITE_MEDIA_SLOTS = [
+  {
+    key: 'landingHeroPhoto',
+    page: 'Landing Page',
+    title: 'Hero Organization Photo',
+    dimensions: '1200 × 750 px',
+  },
+  {
+    key: 'landingCampusToursPhoto',
+    page: 'Landing Page',
+    title: 'Campus Tours Photo',
+    dimensions: '600 × 450 px',
+  },
+  {
+    key: 'landingProtocolPhoto',
+    page: 'Landing Page',
+    title: 'Events & Protocol Photo',
+    dimensions: '600 × 450 px',
+  },
+  {
+    key: 'aboutRegaliaPhoto',
+    page: 'About Page',
+    title: 'Induction & Regalia Photo',
+    dimensions: '900 × 700 px',
+  },
+  {
+    key: 'contactHqPhoto',
+    page: 'Contact Page',
+    title: 'Student Ambassadors HQ Photo',
+    dimensions: '800 × 450 px',
+  },
+];
 
 export default function SettingsPage() {
   const {
@@ -9,8 +43,10 @@ export default function SettingsPage() {
     dutyRecords,
     dutyResetHistory,
     updateOrgSettings,
+    updateSiteMedia,
     resetDutyHours,
     resetDemoData,
+    addToast,
     requestConfirm,
   } = useApp();
 
@@ -61,6 +97,35 @@ export default function SettingsPage() {
     });
     if (ok) resetDemoData();
   };
+
+  const handleUploadSitePhoto = async (slot, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, { maxDim: 1200, quality: 0.82 });
+      const ok = await requestConfirm({
+        title: `Update ${slot.title}?`,
+        message: `Are you sure you want to publish this photo to the ${slot.page} (${slot.title})?`,
+        confirmLabel: 'Yes, Publish Photo',
+      });
+      if (ok) updateSiteMedia(slot.key, dataUrl, `${slot.page} — ${slot.title}`);
+    } catch (err) {
+      addToast(err?.message || 'Unable to process image file.', 'dark');
+    }
+  };
+
+  const handleClearSitePhoto = async (slot) => {
+    const ok = await requestConfirm({
+      title: `Remove ${slot.title}?`,
+      message: `Are you sure you want to remove the uploaded photo for ${slot.page} (${slot.title}) and restore the placeholder?`,
+      confirmLabel: 'Yes, Remove Photo',
+      tone: 'danger',
+    });
+    if (ok) updateSiteMedia(slot.key, null, `${slot.page} — ${slot.title}`);
+  };
+
+  const siteMedia = orgSettings.siteMedia || {};
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22, maxWidth: 860 }}>
@@ -156,6 +221,100 @@ export default function SettingsPage() {
           <Save size={15} /> Save Organization Settings
         </button>
       </form>
+
+      {/* Website Media & Page Pictures Manager */}
+      <div className="card stagger-item" style={{ '--stagger': 1.5 }}>
+        <div className="flex-between" style={{ marginBottom: 14 }}>
+          <div>
+            <span className="section-eyebrow" style={{ marginBottom: 2 }}>Public Website Media</span>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: 3 }}>Page Pictures & Showcase Photos</h3>
+            <p className="text-muted" style={{ fontSize: '0.84rem' }}>
+              Upload or replace pictures shown on the Landing Page, About Page, and Contact Page. Event & Announcement photos can also be uploaded directly from Events &amp; Bulletins.
+            </p>
+          </div>
+          <span className="badge badge-maroon-soft">
+            <ImageIcon size={12} /> {Object.values(siteMedia).filter(Boolean).length} / {SITE_MEDIA_SLOTS.length} Uploaded
+          </span>
+        </div>
+
+        <div className="grid-2">
+          {SITE_MEDIA_SLOTS.map((slot) => {
+            const currentImg = siteMedia[slot.key];
+            return (
+              <div
+                key={slot.key}
+                style={{
+                  border: '1px solid var(--ink-200)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: 14,
+                  background: 'var(--ink-50)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                <div className="flex-between" style={{ gap: 8 }}>
+                  <span className="badge badge-black">{slot.page}</span>
+                  <span className="text-muted" style={{ fontSize: '0.72rem' }}>{slot.dimensions}</span>
+                </div>
+                <strong style={{ fontSize: '0.9rem' }}>{slot.title}</strong>
+
+                {currentImg ? (
+                  <div className="proof-preview-frame" style={{ height: 140 }}>
+                    <img
+                      src={currentImg}
+                      alt={slot.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      height: 140,
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1.5px dashed var(--ink-300)',
+                      background: 'var(--white)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      color: 'var(--ink-500)',
+                      fontSize: '0.78rem',
+                    }}
+                  >
+                    <ImageIcon size={22} className="text-maroon" />
+                    <span>No custom photo uploaded</span>
+                  </div>
+                )}
+
+                <div className="flex-gap" style={{ marginTop: 'auto' }}>
+                  <label className="btn btn-primary btn-sm" style={{ flex: 1, cursor: 'pointer' }}>
+                    <Upload size={13} />
+                    <span>{currentImg ? 'Replace Photo' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleUploadSitePhoto(slot, e)}
+                    />
+                  </label>
+                  {currentImg && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => handleClearSitePhoto(slot)}
+                      title="Remove photo"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Duty Hours Reset Controls (Per Semester / Per Academic Year) */}
       <div className="card card-hover stagger-item" style={{ '--stagger': 2, borderColor: 'var(--border-maroon)' }}>

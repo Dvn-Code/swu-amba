@@ -12,6 +12,7 @@ import {
   Award,
   Camera,
   MapPin,
+  ImagePlus,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -34,6 +35,7 @@ export default function DashboardPage() {
     canReviewLoa,
     canApproveDuty,
     canViewAllDuties,
+    canCreatePost,
     users,
     events,
     announcements,
@@ -133,6 +135,11 @@ export default function DashboardPage() {
         </div>
 
         <div className="page-head-actions">
+          {canCreatePost && (
+            <Link to="/portal/events?tab=posts&compose=1" className="btn btn-dark">
+              <ImagePlus size={15} /> Create Post
+            </Link>
+          )}
           {isAdviser ? (
             <>
               <Link to="/portal/users" className="btn btn-primary">

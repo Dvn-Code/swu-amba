@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -13,11 +13,13 @@ import {
   Clock,
   Compass,
   Target,
+  CheckCircle2,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import PhotoPlaceholder from '../../components/PhotoPlaceholder';
-import { Reveal, TiltCard, AnimatedNumber } from '../../components/MotionPrimitives';
+import HeroKineticCanvas from '../../components/HeroKineticCanvas';
+import InteractivePhotoStage from '../../components/InteractivePhotoStage';
+import { Reveal } from '../../components/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { AMBASSADOR_HIERARCHY, getRankBadgeClass } from '../../data/mockAccounts';
 
@@ -29,42 +31,56 @@ const COMMITTEE_ICONS = {
 };
 
 export default function AboutPage() {
-  const { committees, users, orgSettings } = useApp();
-  const activeCount = users.filter((u) => u.status === 'Active').length;
+  const { committees, orgSettings } = useApp();
+  const [selectedRankIdx, setSelectedRankIdx] = useState(3);
+  const siteMedia = orgSettings.siteMedia || {};
+
+  const aboutSlides = [
+    {
+      id: 'about-1',
+      tag: 'INDUCTION & REGALIA',
+      title: 'SWU PHINMA Student Ambassadors',
+      subtitle: 'The Cobra Standard.',
+      image: siteMedia.aboutRegaliaPhoto || null,
+      tone: 'maroon',
+    },
+    {
+      id: 'about-2',
+      tag: 'CAMPUS HOSPITALITY',
+      title: 'Urgello Campus Welcome Corps',
+      subtitle: 'Tours & guest relations.',
+      image: siteMedia.landingHeroPhoto || null,
+      tone: 'ink',
+    },
+    {
+      id: 'about-3',
+      tag: 'EVENTS & PROTOCOL',
+      title: 'Institutional Flagships',
+      subtitle: 'SIGLAKAS • MUNDO GRANATE • SWU NEXT',
+      image: siteMedia.landingProtocolPhoto || null,
+      tone: 'crimson',
+    },
+  ];
+
+  const activeRank = AMBASSADOR_HIERARCHY[selectedRankIdx] || AMBASSADOR_HIERARCHY[0];
 
   return (
     <div className="page-transition">
       <Navbar />
 
-      {/* Editorial Header */}
+      {/* Editorial Header with Fluid Silk Kinetic Canvas */}
       <section className="page-hero-band">
-        <div className="container page-hero-split">
-          <div>
-            <span className="badge badge-maroon-soft stagger-item" style={{ '--stagger': 0 }}>
-              <span className="live-indicator" /> {orgSettings.academicYear}
-            </span>
-            <h1 className="stagger-item" style={{ '--stagger': 1 }}>
-              About the Corps
-            </h1>
-            <p className="stagger-item" style={{ '--stagger': 2 }}>
-              Student leadership, diplomatic hospitality, and service at SWU PHINMA.
-            </p>
-          </div>
-
-          <div className="page-hero-metrics stagger-item" style={{ '--stagger': 2.5 }}>
-            <div className="hero-metric-pill">
-              <strong><AnimatedNumber value={activeCount} suffix="+" duration={900} /></strong>
-              <span>Active Corps</span>
-            </div>
-            <div className="hero-metric-pill">
-              <strong><AnimatedNumber value={committees.length} duration={700} /></strong>
-              <span>Committees</span>
-            </div>
-            <div className="hero-metric-pill">
-              <strong><AnimatedNumber value={AMBASSADOR_HIERARCHY.length} duration={800} /></strong>
-              <span>Rank Tiers</span>
-            </div>
-          </div>
+        <HeroKineticCanvas />
+        <div className="container">
+          <span className="badge badge-maroon-soft stagger-item" style={{ '--stagger': 0 }}>
+            <span className="live-indicator" /> {orgSettings.academicYear}
+          </span>
+          <h1 className="stagger-item" style={{ '--stagger': 1 }}>
+            About the Corps
+          </h1>
+          <p className="stagger-item" style={{ '--stagger': 2 }}>
+            Leadership, hospitality, and service at SWU PHINMA.
+          </p>
         </div>
       </section>
 
@@ -107,50 +123,66 @@ export default function AboutPage() {
           </div>
 
           <Reveal direction="right" delay={120}>
-            <div className="float-slot-1">
-              <TiltCard maxTilt={4}>
-                <PhotoPlaceholder
-                  className="photo-slot-feature"
-                  tag="INDUCTION & REGALIA"
-                  title="SWU PHINMA Student Ambassadors"
-                  dimensions="900 × 700 px"
-                />
-              </TiltCard>
-            </div>
+            <InteractivePhotoStage slides={aboutSlides} height={360} />
           </Reveal>
         </div>
       </section>
 
-      {/* Ambassador Rank Hierarchy */}
+      {/* Interactive Ambassador Rank Hierarchy */}
       <section className="pub-section pub-section-tinted">
         <div className="container">
-          <Reveal style={{ marginBottom: 26 }}>
-            <span className="section-eyebrow">Progression</span>
-            <h2 className="section-heading">Ambassador Hierarchy</h2>
+          <Reveal className="flex-between" style={{ marginBottom: 24 }}>
+            <div>
+              <span className="section-eyebrow">Interactive Progression</span>
+              <h2 className="section-heading">Ambassador Hierarchy</h2>
+            </div>
+            <span className="badge badge-maroon-soft">Click any rank to inspect</span>
           </Reveal>
 
           <div className="grid-4">
-            {AMBASSADOR_HIERARCHY.map((item, idx) => (
-              <Reveal key={item.rank} direction="up" delay={idx * 90} style={{ display: 'flex' }}>
-                <div
-                  className={`pillar-card card-hover ${idx === 3 ? 'card-dark' : ''}`}
-                  style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}
-                >
-                  <div className="flex-between">
-                    <span className={`badge ${idx === 3 ? 'badge-dark-glass' : getRankBadgeClass(item.rank)}`}>
-                      Rank {item.tier}
-                    </span>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, opacity: 0.65, textTransform: 'uppercase' }}>
-                      {item.shortLabel}
-                    </span>
-                  </div>
-                  <h3 style={{ fontSize: '1.02rem', lineHeight: 1.25 }}>{item.rank}</h3>
-                  <p style={{ fontSize: '0.84rem', opacity: idx === 3 ? 0.78 : 0.68, marginTop: 'auto' }}>
-                    {item.criteria}
-                  </p>
+            {AMBASSADOR_HIERARCHY.map((item, idx) => {
+              const isSelected = selectedRankIdx === idx;
+              return (
+                <Reveal key={item.rank} direction="up" delay={idx * 90} style={{ display: 'flex' }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRankIdx(idx)}
+                    className={`pillar-card card-hover rank-interactive-card ${
+                      isSelected ? 'is-selected card-dark' : ''
+                    }`}
+                    style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }}
+                  >
+                    <div className="flex-between" style={{ width: '100%' }}>
+                      <span className={`badge ${isSelected ? 'badge-dark-glass' : getRankBadgeClass(item.rank)}`}>
+                        Rank {item.tier}
+                      </span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, opacity: 0.7, textTransform: 'uppercase' }}>
+                        {item.shortLabel}
+                      </span>
+                    </div>
+                    <h3 style={{ fontSize: '1.02rem', lineHeight: 1.25 }}>{item.rank}</h3>
+                    <p style={{ fontSize: '0.84rem', opacity: isSelected ? 0.82 : 0.68, marginTop: 'auto' }}>
+                      {item.criteria}
+                    </p>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          <div key={activeRank.rank} className="rank-spotlight-bar page-transition">
+            <div className="flex-gap" style={{ gap: 12 }}>
+              <div className="stat-card-icon" style={{ background: 'var(--maroon-800)', color: '#FFFFFF', borderColor: 'var(--maroon-800)' }}>
+                <CheckCircle2 size={18} />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--maroon-700)' }}>
+                  Rank {activeRank.tier}
                 </div>
-              </Reveal>
-            ))}
+                <strong style={{ fontSize: '1rem', color: 'var(--ink-950)' }}>{activeRank.rank}</strong>
+                <div className="text-muted" style={{ fontSize: '0.84rem' }}>{activeRank.criteria}</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

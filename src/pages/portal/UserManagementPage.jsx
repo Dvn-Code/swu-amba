@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Search, UserPlus, Shield, Power, Edit3, Users, Trash2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Search, UserPlus, Shield, Power, Edit3, Users, Trash2, Upload, X } from 'lucide-react';
 import Modal from '../../components/Modal';
 import StatCard from '../../components/StatCard';
 import { useApp } from '../../context/AppContext';
+import { compressImageFile } from '../../utils/imageUpload';
 import {
   ROLES,
   ROLE_LABELS,
@@ -35,8 +36,11 @@ export default function UserManagementPage() {
     updateUser,
     toggleUserStatus,
     deleteUser,
+    addToast,
     requestConfirm,
   } = useApp();
+
+  const editPhotoInputRef = useRef(null);
 
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -102,6 +106,7 @@ export default function UserManagementPage() {
       committeeId: editingUser.committeeId || null,
       college: editingUser.college,
       yearLevel: editingUser.yearLevel,
+      avatarImage: editingUser.avatarImage || null,
     };
     if (isSuperAdmin && editingUser.role !== ROLES.SUPER_ADMIN) {
       updates.role = editingUser.role;
@@ -247,7 +252,11 @@ export default function UserManagementPage() {
                     <td>
                       <div className="member-cell">
                         <div className="avatar-circle avatar-circle-dark" style={{ width: 36, height: 36, fontSize: '0.74rem' }}>
-                          {u.initials}
+                          {u.avatarImage ? (
+                            <img src={u.avatarImage} alt={u.fullName} />
+                          ) : (
+                            u.initials
+                          )}
                         </div>
                         <div className="member-cell-info">
                           <div className="member-cell-name">{u.fullName}</div>
@@ -462,6 +471,53 @@ export default function UserManagementPage() {
       >
         {editingUser && (
           <form onSubmit={handleEditSubmit}>
+            {isSuperAdmin && (
+              <div className="form-group">
+                <label>Profile / Officer Portrait Photo</label>
+                <div className="flex-gap">
+                  <div className="avatar-circle avatar-circle-dark" style={{ width: 52, height: 52, fontSize: '1rem' }}>
+                    {editingUser.avatarImage ? (
+                      <img src={editingUser.avatarImage} alt={editingUser.fullName} />
+                    ) : (
+                      editingUser.initials
+                    )}
+                  </div>
+                  <input
+                    ref={editPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        const dataUrl = await compressImageFile(file, { maxDim: 560, quality: 0.84 });
+                        setEditingUser((prev) => ({ ...prev, avatarImage: dataUrl }));
+                      } catch (err) {
+                        addToast(err?.message || 'Unable to process image.', 'dark');
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => editPhotoInputRef.current?.click()}
+                  >
+                    <Upload size={13} /> {editingUser.avatarImage ? 'Replace Photo' : 'Upload Photo'}
+                  </button>
+                  {editingUser.avatarImage && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setEditingUser((prev) => ({ ...prev, avatarImage: null }))}
+                    >
+                      <X size={13} /> Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="form-group">
               <label>Position Title</label>
               <input

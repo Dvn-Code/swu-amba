@@ -271,17 +271,25 @@ export function InteractiveEffects() {
       setTimeout(() => ripple.remove(), 620);
     };
 
+    let moveRaf = null;
     const handlePointerMove = (e) => {
+      if (moveRaf) return;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
       const card = e.target.closest?.('.card-hover');
       if (!card) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = null;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(clientX - rect.left).toFixed(0)}px`);
+        card.style.setProperty('--my', `${(clientY - rect.top).toFixed(0)}px`);
+      });
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => {
+      if (moveRaf) cancelAnimationFrame(moveRaf);
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('pointermove', handlePointerMove);
     };
