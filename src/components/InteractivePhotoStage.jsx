@@ -12,6 +12,8 @@ export default function InteractivePhotoStage({
   height = 340,
   compact = false,
   fullBleed = false,
+  hideTag = false,
+  hideCounter = false,
   className = '',
   onSlideClick,
   renderActions,
@@ -150,20 +152,27 @@ export default function InteractivePhotoStage({
         );
       })}
 
-      {/* Top Row: Tag + Slide Counter */}
-      <div className="photo-stage-top">
-        <span className="badge badge-dark-glass">
-          <Sparkles size={11} /> {current.tag || 'SWU PHINMA'}
-        </span>
-        <div className="photo-stage-top-right" onClick={(e) => e.stopPropagation()}>
-          {renderActions && renderActions(current, safeIdx)}
-          {count > 1 && (
-            <span className="photo-stage-counter">
-              {String(safeIdx + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+      {/* Top Row: Tag + Slide Counter / Actions */}
+      {(!hideTag || (!hideCounter && count > 1) || renderActions) && (
+        <div
+          className="photo-stage-top"
+          style={hideTag ? { justifyContent: 'flex-end' } : undefined}
+        >
+          {!hideTag && (
+            <span className="badge badge-dark-glass">
+              <Sparkles size={11} /> {current.tag || 'SWU PHINMA'}
             </span>
           )}
+          <div className="photo-stage-top-right" onClick={(e) => e.stopPropagation()}>
+            {renderActions && renderActions(current, safeIdx)}
+            {!hideCounter && count > 1 && (
+              <span className="photo-stage-counter">
+                {String(safeIdx + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Prev / Next Controls */}
       {count > 1 && (

@@ -388,16 +388,10 @@ export default function LandingPage() {
                     <div className="committee-panel-icon">
                       <Icon size={21} />
                     </div>
-                    <span className="committee-panel-code">{comm.code}</span>
                   </div>
 
                   <div className="committee-panel-bottom">
-                    <span className="committee-panel-index">{indexLabel} / 04</span>
                     <h3 className="committee-panel-title">{comm.name}</h3>
-                    <p className="committee-panel-tagline">{comm.tagline}</p>
-                    <div className="committee-panel-meta">
-                      <span>Overseen by {comm.overseerPosition}</span>
-                    </div>
                   </div>
                 </article>
               );
@@ -412,6 +406,8 @@ export default function LandingPage() {
         <section className="awards-full-section" aria-label="Awards and Certificates">
           <InteractivePhotoStage
             fullBleed
+            hideTag
+            hideCounter
             height="clamp(380px, 56vh, 520px)"
             intervalMs={5000}
             className="awards-full-stage"
@@ -469,6 +465,8 @@ export default function LandingPage() {
         <section className="awards-full-section" aria-label="SWU Signature Events">
           <InteractivePhotoStage
             fullBleed
+            hideTag
+            hideCounter
             height="clamp(380px, 56vh, 520px)"
             intervalMs={5400}
             className="awards-full-stage"
