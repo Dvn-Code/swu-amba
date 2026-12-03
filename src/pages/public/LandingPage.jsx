@@ -22,12 +22,14 @@ import Footer from '../../components/Footer';
 import Modal from '../../components/Modal';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder';
 import TriptychCarousel from '../../components/TriptychCarousel';
+import InteractivePhotoStage from '../../components/InteractivePhotoStage';
 import ShowcaseFeed from '../../components/ShowcaseFeed';
 import HeroKineticCanvas from '../../components/HeroKineticCanvas';
 import { Reveal, TiltCard } from '../../components/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
 import { compressImageFile } from '../../utils/imageUpload';
 import ambaHorizontal from '../../../Images/AMBA_Horizontal.png';
+import ambaEmblem from '../../../Images/AMBA-Emblem.png';
 
 const COMMITTEE_ICONS = {
   logistics: Package,
@@ -76,6 +78,7 @@ export default function LandingPage() {
   const [awardForm, setAwardForm] = useState(EMPTY_AWARD);
   const [flagshipModal, setFlagshipModal] = useState(false);
   const [flagshipForm, setFlagshipForm] = useState(EMPTY_FLAGSHIP);
+  const [activeCommitteeId, setActiveCommitteeId] = useState(null);
 
   const logoStageRef = useRef(null);
   const heroSectionRef = useRef(null);
@@ -328,50 +331,86 @@ export default function LandingPage() {
           />
         </section>
 
-        {/* Four Committees Section */}
-        <section className="pub-section">
-          <div className="container">
-            <Reveal className="flex-between" style={{ marginBottom: 30 }}>
+        {/* Four Committees Section — Full-Bleed Architectural Strip */}
+        <section className="committees-full-section" aria-label="Ambassador Committees">
+          <div className="committees-full-header">
+            <Reveal className="committees-full-header-inner">
               <div>
                 <span className="section-eyebrow">Structure</span>
                 <h2 className="section-heading">Committees</h2>
               </div>
+              <span className="committees-header-meta committees-desktop-meta">04 Operational Pillars</span>
+              <span className="committees-header-meta committees-mobile-meta">Swipe &rarr;</span>
             </Reveal>
+          </div>
 
-            <div className="grid-4">
-              {committees.map((comm, i) => {
-                const Icon = COMMITTEE_ICONS[comm.id] || Users;
-                return (
-                  <Reveal key={comm.id} direction="up" delay={i * 100} style={{ display: 'flex' }}>
-                    <div
-                      className="card card-hover"
-                      style={{ display: 'flex', flexDirection: 'column', gap: 14, width: '100%' }}
-                    >
-                      <div className="flex-between">
-                        <div className="stat-card-icon">
-                          <Icon size={19} />
-                        </div>
-                        <span className="badge badge-neutral">{comm.code}</span>
-                      </div>
-                      <div>
-                        <h3 style={{ fontSize: '1.04rem', marginBottom: 4 }}>{comm.name}</h3>
-                        <p className="text-muted" style={{ fontSize: '0.84rem' }}>{comm.tagline}</p>
-                      </div>
+          <div
+            className="committees-full-strip"
+            onMouseLeave={() => setActiveCommitteeId(null)}
+          >
+            {committees.map((comm, i) => {
+              const Icon = COMMITTEE_ICONS[comm.id] || Users;
+              const isExpanded = activeCommitteeId === comm.id;
+              const hasActive = activeCommitteeId !== null;
+              const indexLabel = String(i + 1).padStart(2, '0');
+
+              return (
+                <article
+                  key={comm.id}
+                  className={`committee-full-panel panel-tone-${i + 1}${isExpanded ? ' is-expanded' : ''}${hasActive && !isExpanded ? ' is-dimmed' : ''}`}
+                  onMouseEnter={() => setActiveCommitteeId(comm.id)}
+                  onClick={() =>
+                    setActiveCommitteeId((prev) => (prev === comm.id ? null : comm.id))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveCommitteeId((prev) => (prev === comm.id ? null : comm.id));
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
+                >
+                  <span className="committee-panel-num" aria-hidden="true">
+                    {indexLabel}
+                  </span>
+                  <img
+                    src={ambaEmblem}
+                    alt=""
+                    aria-hidden="true"
+                    className="committee-panel-emblem"
+                    draggable={false}
+                  />
+
+                  <div className="committee-panel-top">
+                    <div className="committee-panel-icon">
+                      <Icon size={21} />
                     </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+                    <span className="committee-panel-code">{comm.code}</span>
+                  </div>
+
+                  <div className="committee-panel-bottom">
+                    <span className="committee-panel-index">{indexLabel} / 04</span>
+                    <h3 className="committee-panel-title">{comm.name}</h3>
+                    <p className="committee-panel-tagline">{comm.tagline}</p>
+                    <div className="committee-panel-meta">
+                      <span>Overseen by {comm.overseerPosition}</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
         {/* Minimal Instagram-Style Recent Events Showcase (Heart + Comments, Super Admin Create Post) */}
         <ShowcaseFeed />
 
-        {/* Student Ambassador Awards & Certificates */}
-        <section className="pub-section">
-          <div className="container">
-            <Reveal className="flex-between" style={{ marginBottom: 30 }}>
+        {/* Student Ambassador Awards & Certificates — Full-Bleed Interactive Stage */}
+        <section className="awards-full-section" aria-label="Awards and Certificates">
+          <div className="awards-full-header">
+            <Reveal className="awards-full-header-inner">
               <div>
                 <span className="section-eyebrow">Honors &amp; Distinctions</span>
                 <h2 className="section-heading">Awards &amp; Certificates</h2>
@@ -382,93 +421,52 @@ export default function LandingPage() {
                 </button>
               )}
             </Reveal>
-
-            <div className="grid-3">
-              {awards.map((item, i) => (
-                <Reveal key={item.id} direction="up" delay={i * 100} style={{ display: 'flex' }}>
-                  <div
-                    className="card card-hover"
-                    onClick={() => setInspectAward(item)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setInspectAward(item);
-                      }
-                    }}
-                    style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, cursor: 'pointer' }}
-                  >
-                    <PhotoPlaceholder
-                      className="photo-slot-event"
-                      variant="light"
-                      tag="CERTIFICATE"
-                      title={item.title}
-                      dimensions="800 × 560 px"
-                      imageSrc={item.image}
-                    />
-                    <div className="flex-between" style={{ gap: 8 }}>
-                      <span className="badge badge-maroon-soft">
-                        <Award size={11} /> {item.category}
-                      </span>
-                      <span className="text-muted" style={{ fontSize: '0.74rem', fontWeight: 600 }}>
-                        {item.date}
-                      </span>
-                    </div>
-                    <h3 style={{ fontSize: '1.04rem', lineHeight: 1.28 }}>{item.title}</h3>
-                    <p
-                      className="text-muted"
-                      style={{
-                        fontSize: '0.84rem',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {item.description}
-                    </p>
-                    <div
-                      className="flex-between"
-                      style={{
-                        marginTop: 'auto',
-                        paddingTop: 10,
-                        borderTop: '1px solid var(--ink-100)',
-                        fontSize: '0.76rem',
-                        color: 'var(--ink-600)',
-                      }}
-                    >
-                      <span>{item.issuer}</span>
-                      {isSuperAdmin ? (
-                        <div className="flex-gap" style={{ gap: 4 }} onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ padding: '4px 7px' }}
-                            onClick={() => openEditAward(item)}
-                            title="Edit award"
-                          >
-                            <Edit3 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ padding: '4px 7px', color: 'var(--maroon-700)' }}
-                            onClick={() => handleDeleteAward(item)}
-                            title="Delete award"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-maroon" style={{ fontWeight: 700 }}>View &rarr;</span>
-                      )}
-                    </div>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
           </div>
+
+          <InteractivePhotoStage
+            fullBleed
+            height="clamp(380px, 56vh, 520px)"
+            intervalMs={5000}
+            className="awards-full-stage"
+            slides={awards.map((item, i) => ({
+              id: item.id,
+              tag: item.category,
+              title: item.title,
+              subtitle: `${item.issuer} · ${item.date}`,
+              image: item.image,
+              tone: i % 3 === 1 ? 'ink' : i % 3 === 2 ? 'crimson' : '',
+              raw: item,
+            }))}
+            onSlideClick={(slide) => {
+              if (slide.raw) setInspectAward(slide.raw);
+            }}
+            renderActions={
+              isSuperAdmin
+                ? (slide) => (
+                    <div className="photo-stage-admin-actions">
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={() => openEditAward(slide.raw)}
+                        title="Edit award"
+                        aria-label="Edit award"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={() => handleDeleteAward(slide.raw)}
+                        title="Delete award"
+                        aria-label="Delete award"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  )
+                : undefined
+            }
+          />
         </section>
 
         {/* Flagship SWU Big Events (SIGLAKAS, MUNDO GRANATE, SWU NEXT, etc.) */}
