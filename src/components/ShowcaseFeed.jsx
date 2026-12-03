@@ -72,19 +72,6 @@ export default function ShowcaseFeed() {
 
   return (
     <section className="showcase-feed-section" aria-label="Recent Events Showcase">
-      <div className="showcase-full-header">
-        <Reveal className="showcase-full-header-inner">
-          <div>
-            <span className="section-eyebrow">Highlights</span>
-            <h2 className="section-heading">Recent Events Showcase</h2>
-          </div>
-          <span className="showcase-live-pill">
-            <span className="showcase-live-dot" aria-hidden="true" />
-            Live Highlights
-          </span>
-        </Reveal>
-      </div>
-
       <div className="showcase-stage-canvas">
         {/* Lightweight Pure-CSS Animated Kinetic Backdrop */}
         <div className="showcase-bg-layers" aria-hidden="true">

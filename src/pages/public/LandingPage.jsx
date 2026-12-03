@@ -331,19 +331,8 @@ export default function LandingPage() {
           />
         </section>
 
-        {/* Four Committees Section — Full-Bleed Architectural Strip */}
+        {/* Four Committees Section — Seamless Full-Bleed Architectural Strip */}
         <section className="committees-full-section" aria-label="Ambassador Committees">
-          <div className="committees-full-header">
-            <Reveal className="committees-full-header-inner">
-              <div>
-                <span className="section-eyebrow">Structure</span>
-                <h2 className="section-heading">Committees</h2>
-              </div>
-              <span className="committees-header-meta committees-desktop-meta">04 Operational Pillars</span>
-              <span className="committees-header-meta committees-mobile-meta">Swipe &rarr;</span>
-            </Reveal>
-          </div>
-
           <div
             className="committees-full-strip"
             onMouseLeave={() => setActiveCommitteeId(null)}
@@ -407,22 +396,8 @@ export default function LandingPage() {
         {/* Minimal Instagram-Style Recent Events Showcase (Heart + Comments, Super Admin Create Post) */}
         <ShowcaseFeed />
 
-        {/* Student Ambassador Awards & Certificates — Full-Bleed Interactive Stage */}
+        {/* Student Ambassador Awards & Certificates — Seamless Full-Bleed Stage */}
         <section className="awards-full-section" aria-label="Awards and Certificates">
-          <div className="awards-full-header">
-            <Reveal className="awards-full-header-inner">
-              <div>
-                <span className="section-eyebrow">Honors &amp; Distinctions</span>
-                <h2 className="section-heading">Awards &amp; Certificates</h2>
-              </div>
-              {isSuperAdmin && (
-                <button type="button" className="btn btn-primary" onClick={openAddAward}>
-                  <Plus size={16} /> <span>Add Award</span>
-                </button>
-              )}
-            </Reveal>
-          </div>
-
           <InteractivePhotoStage
             fullBleed
             height="clamp(380px, 56vh, 520px)"
@@ -444,6 +419,15 @@ export default function LandingPage() {
               isSuperAdmin
                 ? (slide) => (
                     <div className="photo-stage-admin-actions">
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={openAddAward}
+                        title="Add award"
+                        aria-label="Add award"
+                      >
+                        <Plus size={14} />
+                      </button>
                       <button
                         type="button"
                         className="photo-stage-action-btn"

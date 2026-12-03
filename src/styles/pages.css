@@ -1212,8 +1212,7 @@ a.login-dock-pill:hover {
 .showcase-feed-section {
   width: 100%;
   background: var(--ink-950);
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border: none;
   overflow: hidden;
 }
 .showcase-full-header {
@@ -2035,8 +2034,7 @@ a.login-dock-pill:hover {
 .awards-full-section {
   width: 100%;
   background: var(--ink-950);
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border: none;
   overflow: hidden;
 }
 .awards-full-header {
@@ -2213,8 +2211,7 @@ a.login-dock-pill:hover {
 .committees-full-section {
   width: 100%;
   background: var(--ink-950);
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border: none;
   overflow: hidden;
 }
 .committees-full-header {
@@ -2263,11 +2260,10 @@ a.login-dock-pill:hover {
   overflow: hidden;
   cursor: pointer;
   outline: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
   transition:
     flex-grow 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.35s ease,
-    border-color 0.3s ease;
+    filter 0.35s ease;
 }
 .committee-full-panel:last-child {
   border-right: none;
@@ -2436,8 +2432,7 @@ a.login-dock-pill:hover {
   }
   .committee-full-panel {
     min-height: 250px;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border: none;
   }
   .committee-full-panel:nth-child(2n) {
     border-right: none;
@@ -2582,8 +2577,7 @@ a.login-dock-pill:hover {
     min-height: 290px;
     padding: 26px 22px;
     gap: 24px;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: none;
+    border: none;
     filter: none;
     scroll-snap-align: start;
     scroll-snap-stop: always;
