@@ -103,9 +103,13 @@ export default function Navbar() {
                 <ArrowRight size={15} />
               </Link>
             ) : (
-              <Link to="/apply" className="btn btn-ghost btn-sm" style={{ color: 'var(--ink-500)' }}>
-                <Lock size={14} />
-                <span>Apps Closed</span>
+              <Link
+                to="/apply"
+                className="btn btn-ghost btn-sm"
+                style={{ color: 'var(--ink-500)', whiteSpace: 'nowrap', fontSize: '0.78rem' }}
+              >
+                <Lock size={14} style={{ flexShrink: 0 }} />
+                <span>Application for Ambassador is Closed</span>
               </Link>
             )}
           </div>
@@ -189,10 +193,11 @@ export default function Navbar() {
             <Link
               to="/apply"
               className="btn btn-outline btn-block"
+              style={{ textAlign: 'center', fontSize: '0.8rem' }}
               onClick={() => setMobileOpen(false)}
             >
-              <Lock size={14} />
-              <span>Applications Closed</span>
+              <Lock size={14} style={{ flexShrink: 0 }} />
+              <span>Application for Ambassador is Closed</span>
             </Link>
           )}
         </div>

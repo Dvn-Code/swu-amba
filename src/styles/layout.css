@@ -255,7 +255,7 @@
   .portal-topbar { padding: 8px 16px; }
   .pub-footer-grid { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .pub-mobile-trigger { display: inline-flex; }
   .pub-nav-links, .pub-nav-actions { display: none; }
   .pub-mobile-quick-cta { display: inline-flex; }

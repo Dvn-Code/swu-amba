@@ -288,13 +288,6 @@ export default function LandingPage() {
       <div className="landing-content-sheet">
         {/* Full-Bleed Curved Panoramic Photo Showcase Section */}
         <section id="showcase" className="pub-section pub-section-tinted showcase-open-section">
-          <div className="container">
-            <Reveal style={{ marginBottom: 22 }}>
-              <span className="section-eyebrow">Campus Presence</span>
-              <h2 className="section-heading">Ambassadors in Action</h2>
-            </Reveal>
-          </div>
-
           <TriptychCarousel
             items={[
               {
@@ -453,118 +446,61 @@ export default function LandingPage() {
           />
         </section>
 
-        {/* Flagship SWU Big Events (SIGLAKAS, MUNDO GRANATE, SWU NEXT, etc.) */}
-        <section className="pub-section pub-section-tinted">
-          <div className="container">
-            <Reveal className="flex-between" style={{ marginBottom: 30 }}>
-              <div>
-                <span className="section-eyebrow">University Flagships</span>
-                <h2 className="section-heading">SWU Signature Events</h2>
-              </div>
-              <div className="flex-gap">
-                {isSuperAdmin && (
-                  <button type="button" className="btn btn-primary" onClick={openAddFlagship}>
-                    <Plus size={16} /> <span>Add Highlight</span>
-                  </button>
-                )}
-                <Link to="/events-postings" className="btn btn-outline">
-                  <span>All Events</span> <ArrowRight size={15} />
-                </Link>
-              </div>
-            </Reveal>
-
-            <div className="grid-3">
-              {flagshipEvents.map((ev, i) => (
-                <Reveal key={ev.id} direction="scale" delay={i * 110} style={{ display: 'flex' }}>
-                  <TiltCard maxTilt={3.5} style={{ width: '100%', display: 'flex' }}>
-                    <div
-                      className={`card card-hover ${i === 0 ? 'card-dark' : ''}`}
-                      onClick={() => setInspectFlagship(ev)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setInspectFlagship(ev);
-                        }
-                      }}
-                      style={{ display: 'flex', flexDirection: 'column', gap: 13, width: '100%', cursor: 'pointer' }}
-                    >
-                      <PhotoPlaceholder
-                        className="photo-slot-event"
-                        variant={i === 0 ? 'dark' : 'light'}
-                        tag={ev.title}
-                        title={ev.tag}
-                        dimensions="900 × 560 px"
-                        imageSrc={ev.image}
-                      />
-                      <div className="flex-between" style={{ gap: 8 }}>
-                        <span className={`badge ${i === 0 ? 'badge-dark-glass' : 'badge-maroon'}`}>
-                          <Flame size={11} /> {ev.season}
-                        </span>
-                        {isSuperAdmin && (
-                          <div className="flex-gap" style={{ gap: 4 }} onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className={`btn btn-sm ${i === 0 ? 'btn-outline-light' : 'btn-ghost'}`}
-                              style={{ padding: '4px 7px' }}
-                              onClick={() => openEditFlagship(ev)}
-                              title="Edit highlight event"
-                            >
-                              <Edit3 size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              className={`btn btn-sm ${i === 0 ? 'btn-outline-light' : 'btn-ghost'}`}
-                              style={{ padding: '4px 7px' }}
-                              onClick={() => handleDeleteFlagship(ev)}
-                              title="Delete highlight event"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <h3 style={{ fontSize: '1.22rem', letterSpacing: '0.02em', marginBottom: 4 }}>
-                          {ev.title}
-                        </h3>
-                        <div style={{ fontSize: '0.78rem', fontWeight: 700, opacity: i === 0 ? 0.78 : 0.68, marginBottom: 8 }}>
-                          {ev.tag}
-                        </div>
-                        <p style={{ fontSize: '0.84rem', opacity: i === 0 ? 0.8 : 0.72, lineHeight: 1.55 }}>
-                          {ev.summary}
-                        </p>
-                      </div>
+        {/* Flagship SWU Big Events (SIGLAKAS, MUNDO GRANATE, SWU NEXT, etc.) — Seamless Full-Bleed Stage */}
+        <section className="awards-full-section" aria-label="SWU Signature Events">
+          <InteractivePhotoStage
+            fullBleed
+            height="clamp(380px, 56vh, 520px)"
+            intervalMs={5400}
+            className="awards-full-stage"
+            slides={flagshipEvents.map((ev, i) => ({
+              id: ev.id,
+              tag: ev.season || 'University Flagship',
+              title: ev.title,
+              subtitle: ev.tag,
+              image: ev.image,
+              tone: i % 3 === 0 ? 'crimson' : i % 3 === 1 ? 'ink' : '',
+              raw: ev,
+            }))}
+            onSlideClick={(slide) => {
+              if (slide.raw) setInspectFlagship(slide.raw);
+            }}
+            renderActions={
+              isSuperAdmin
+                ? (slide) => (
+                    <div className="photo-stage-admin-actions">
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={openAddFlagship}
+                        title="Add highlight event"
+                        aria-label="Add highlight event"
+                      >
+                        <Plus size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={() => openEditFlagship(slide.raw)}
+                        title="Edit highlight event"
+                        aria-label="Edit highlight event"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="photo-stage-action-btn"
+                        onClick={() => handleDeleteFlagship(slide.raw)}
+                        title="Delete highlight event"
+                        aria-label="Delete highlight event"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
-                  </TiltCard>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Compact CTA Strip */}
-        <section className="pub-section" style={{ paddingTop: 10 }}>
-          <div className="container">
-            <Reveal direction="scale">
-              <div className="cta-strip">
-                <div>
-                  <span className="badge badge-dark-glass" style={{ marginBottom: 10 }}>
-                    <span className="live-indicator live-indicator-light" />
-                    {orgSettings.recruitmentOpen ? 'Applications Open' : 'Recruitment Closed'}
-                  </span>
-                  <h2 style={{ fontSize: 'clamp(1.45rem, 2.4vw, 1.9rem)' }}>
-                    Join the SWU PHINMA Student Ambassadors
-                  </h2>
-                </div>
-                <Link to={orgSettings.recruitmentOpen ? '/apply' : '/contact'} className="btn btn-white btn-lg">
-                  <span>{orgSettings.recruitmentOpen ? 'Apply Now' : 'Contact Office'}</span>
-                  <ArrowRight size={17} />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
+                  )
+                : undefined
+            }
+          />
         </section>
 
         <Footer />
