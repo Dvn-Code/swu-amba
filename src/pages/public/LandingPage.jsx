@@ -21,6 +21,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import Modal from '../../components/Modal';
 import PhotoPlaceholder from '../../components/PhotoPlaceholder';
+import TriptychCarousel from '../../components/TriptychCarousel';
 import ShowcaseFeed from '../../components/ShowcaseFeed';
 import HeroKineticCanvas from '../../components/HeroKineticCanvas';
 import { Reveal, TiltCard } from '../../components/MotionPrimitives';
@@ -282,63 +283,49 @@ export default function LandingPage() {
 
       {/* Scroll-Revealed Content Curtain Sheet */}
       <div className="landing-content-sheet">
-        {/* Floating Photo Showcase Section */}
-        <section id="showcase" className="pub-section pub-section-tinted">
+        {/* Full-Bleed Curved Panoramic Photo Showcase Section */}
+        <section id="showcase" className="pub-section pub-section-tinted showcase-open-section">
           <div className="container">
-            <Reveal className="flex-between" style={{ marginBottom: 30 }}>
-              <div>
-                <span className="section-eyebrow">Campus Presence</span>
-                <h2 className="section-heading">Ambassadors in Action</h2>
-              </div>
-              <Link to="/about" className="btn btn-outline">
-                <span>About Us</span> <ArrowRight size={15} />
-              </Link>
+            <Reveal style={{ marginBottom: 22 }}>
+              <span className="section-eyebrow">Campus Presence</span>
+              <h2 className="section-heading">Ambassadors in Action</h2>
             </Reveal>
-
-            <div className="showcase-collage-grid">
-              <Reveal direction="left" delay={60} className="showcase-collage-main">
-                <div className="float-slot-1" style={{ height: '100%' }}>
-                  <TiltCard maxTilt={4} style={{ height: '100%' }}>
-                    <PhotoPlaceholder
-                      className="photo-slot-hero"
-                      tag="HERO ORGANIZATION PHOTO"
-                      title="SWU PHINMA Student Ambassadors in Action"
-                      dimensions="1200 × 750 px"
-                      imageSrc={siteMedia.landingHeroPhoto}
-                    />
-                  </TiltCard>
-                </div>
-              </Reveal>
-
-              <Reveal direction="right" delay={180}>
-                <div className="float-slot-2" style={{ height: '100%' }}>
-                  <TiltCard maxTilt={5} style={{ height: '100%' }}>
-                    <PhotoPlaceholder
-                      className="photo-slot-sub"
-                      tag="CAMPUS TOURS"
-                      title="Urgello Campus Welcome Team"
-                      dimensions="600 × 450 px"
-                      imageSrc={siteMedia.landingCampusToursPhoto}
-                    />
-                  </TiltCard>
-                </div>
-              </Reveal>
-
-              <Reveal direction="right" delay={300}>
-                <div className="float-slot-3" style={{ height: '100%' }}>
-                  <TiltCard maxTilt={5} style={{ height: '100%' }}>
-                    <PhotoPlaceholder
-                      className="photo-slot-sub"
-                      tag="EVENTS & PROTOCOL"
-                      title="Institutional Summits"
-                      dimensions="600 × 450 px"
-                      imageSrc={siteMedia.landingProtocolPhoto}
-                    />
-                  </TiltCard>
-                </div>
-              </Reveal>
-            </div>
           </div>
+
+          <TriptychCarousel
+            items={[
+              {
+                id: 'trip-tours',
+                label: 'Campus Tours',
+                title: 'Urgello Campus Welcome Team',
+                image: siteMedia.landingCampusToursPhoto,
+              },
+              {
+                id: 'trip-hero',
+                label: 'SWU PHINMA Ambassadors',
+                title: 'SWU PHINMA Student Ambassadors in Action',
+                image: siteMedia.landingHeroPhoto,
+              },
+              {
+                id: 'trip-protocol',
+                label: 'Events & Protocol',
+                title: 'Institutional Summits',
+                image: siteMedia.landingProtocolPhoto,
+              },
+              {
+                id: 'trip-regalia',
+                label: 'Induction & Regalia',
+                title: 'SWU PHINMA Ambassador Regalia',
+                image: siteMedia.aboutRegaliaPhoto,
+              },
+              {
+                id: 'trip-hq',
+                label: 'Urgello Campus HQ',
+                title: 'Student Ambassadors Headquarters',
+                image: siteMedia.contactHqPhoto,
+              },
+            ]}
+          />
         </section>
 
         {/* Four Committees Section */}

@@ -134,15 +134,174 @@
 .hero-banner-visual.is-active .hero-banner-img {
   filter: drop-shadow(0 26px 48px rgba(74, 8, 18, 0.16));
 }
-.showcase-collage-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 18px;
+/* Full-Bleed 3D Orbiting Curved Triptych Showcase (Zero Clipping Barrier) */
+.showcase-open-section {
+  overflow-x: clip;
 }
-.showcase-collage-main {
-  grid-row: span 2;
-  min-height: 390px;
+.showcase-triptych-stage {
+  position: relative;
+  width: 100%;
+  --card-w: clamp(236px, 30vw, 400px);
+  --card-h: clamp(185px, 21vw, 275px);
+  padding: 18px 0 14px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  overflow: visible;
+}
+.showcase-triptych-stage.is-dragging {
+  cursor: grabbing;
+}
+.triptych-orbit-track {
+  position: relative;
+  width: 100%;
+  height: calc(var(--card-h) + 28px);
+  perspective: 1250px;
+  perspective-origin: center center;
+  transform-style: preserve-3d;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.showcase-triptych-stage.is-dragging .triptych-orbit-track {
+  transition: none;
+}
+.triptych-orbit-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-left: calc(var(--card-w) * -0.5);
+  margin-top: calc(var(--card-h) * -0.5);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid rgba(74, 8, 18, 0.28);
+  background: var(--ink-950);
+  box-shadow:
+    0 20px 44px rgba(18, 12, 16, 0.24),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.52s ease,
+    border-color 0.28s ease,
+    box-shadow 0.34s ease;
+  backface-visibility: hidden;
+}
+.triptych-orbit-card.pos-center {
+  z-index: 5;
+  opacity: 1;
+  transform: translate3d(0, 0, -10px) rotateY(0deg) scale(1);
+  border-color: rgba(125, 18, 35, 0.45);
+  box-shadow: 0 24px 54px rgba(34, 3, 8, 0.3);
+}
+.triptych-orbit-card.pos-left {
+  z-index: 4;
+  opacity: 0.96;
+  cursor: pointer;
+  transform: translate3d(-102%, 0, 12px) rotateY(22deg) scale(0.96);
+}
+.triptych-orbit-card.pos-right {
+  z-index: 4;
+  opacity: 0.96;
+  cursor: pointer;
+  transform: translate3d(102%, 0, 12px) rotateY(-22deg) scale(0.96);
+}
+.triptych-orbit-card.pos-far-left {
+  z-index: 2;
+  opacity: 0.5;
+  cursor: pointer;
+  filter: brightness(0.84);
+  transform: translate3d(-168%, 0, -120px) rotateY(34deg) scale(0.78);
+}
+.triptych-orbit-card.pos-far-right {
+  z-index: 2;
+  opacity: 0.5;
+  cursor: pointer;
+  filter: brightness(0.84);
+  transform: translate3d(168%, 0, -120px) rotateY(-34deg) scale(0.78);
+}
+.triptych-orbit-card.pos-center:hover {
+  transform: translate3d(0, -4px, 14px) rotateY(0deg) scale(1.025);
+  border-color: var(--maroon-600);
+  box-shadow: 0 30px 62px rgba(74, 8, 18, 0.36);
+}
+.triptych-orbit-card.pos-left:hover {
+  transform: translate3d(-100%, -3px, 28px) rotateY(14deg) scale(0.99);
+  border-color: var(--maroon-600);
+}
+.triptych-orbit-card.pos-right:hover {
+  transform: translate3d(100%, -3px, 28px) rotateY(-14deg) scale(0.99);
+  border-color: var(--maroon-600);
+}
+.triptych-orbit-card.pos-far-left:hover,
+.triptych-orbit-card.pos-far-right:hover {
+  opacity: 0.78;
+  filter: brightness(0.96);
+}
+.triptych-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  border: none;
+}
+.triptych-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 16px 13px;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 9, 11, 0.8) 100%);
+  pointer-events: none;
+}
+.triptych-caption span {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.triptych-reflection {
+  width: min(82%, 960px);
+  height: 24px;
+  margin: 4px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(74, 8, 18, 0.28) 0%,
+    rgba(18, 18, 21, 0.14) 48%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+.triptych-controls {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.triptych-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-200);
+  background: var(--white);
+  color: var(--ink-800);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.triptych-nav-btn:hover {
+  background: var(--maroon-800);
+  border-color: var(--maroon-800);
+  color: var(--white);
+  transform: scale(1.06);
 }
 .about-identity-grid { align-items: center; gap: 36px; }
 .photo-slot-hero { height: 100%; min-height: 390px; }
@@ -1767,11 +1926,14 @@ a.login-dock-pill:hover {
 }
 
 @media (max-width: 960px) {
-  .showcase-collage-grid { grid-template-columns: 1fr; }
+  .showcase-triptych-stage { --card-w: clamp(220px, 38vw, 320px); --card-h: clamp(170px, 27vw, 230px); }
+  .triptych-orbit-card.pos-left { transform: translate3d(-94%, 0, 8px) rotateY(20deg) scale(0.93); }
+  .triptych-orbit-card.pos-right { transform: translate3d(94%, 0, 8px) rotateY(-20deg) scale(0.93); }
+  .triptych-orbit-card.pos-far-left { transform: translate3d(-150%, 0, -110px) rotateY(32deg) scale(0.75); }
+  .triptych-orbit-card.pos-far-right { transform: translate3d(150%, 0, -110px) rotateY(-32deg) scale(0.75); }
   .bulletin-lead-card { grid-template-columns: 1fr; }
   .bulletin-lead-media, .bulletin-lead-graphic { min-height: 200px; }
   .featured-spotlight { grid-template-columns: 1fr; padding: 22px; gap: 14px; }
-  .showcase-collage-main { grid-row: auto; min-height: 0; }
   .photo-slot-hero { min-height: 240px; }
   .photo-slot-feature { min-height: 240px; }
   .pub-section { padding: 48px 0; }
@@ -1846,4 +2008,14 @@ a.login-dock-pill:hover {
   .photo-stage-top { top: 12px; left: 12px; right: 12px; }
   .photo-stage-bottom { left: 14px; right: 14px; bottom: 12px; }
   .photo-stage-nav-btn { width: 32px; height: 32px; }
+  /* Full-bleed 3D orbiting triptych on phones with background cards visible */
+  .showcase-triptych-stage { --card-w: 62vw; --card-h: 186px; padding: 8px 0 10px; }
+  .triptych-orbit-track { perspective: 820px; }
+  .triptych-orbit-card.pos-left { transform: translate3d(-86%, 0, 6px) rotateY(24deg) scale(0.88); }
+  .triptych-orbit-card.pos-right { transform: translate3d(86%, 0, 6px) rotateY(-24deg) scale(0.88); }
+  .triptych-orbit-card.pos-far-left { transform: translate3d(-138%, 0, -100px) rotateY(34deg) scale(0.72); opacity: 0.42; }
+  .triptych-orbit-card.pos-far-right { transform: translate3d(138%, 0, -100px) rotateY(-34deg) scale(0.72); opacity: 0.42; }
+  .triptych-caption { padding: 18px 12px 10px; }
+  .triptych-caption span { font-size: 0.66rem; }
+  .triptych-reflection { height: 16px; margin-top: 4px; }
 }
