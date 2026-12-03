@@ -1146,18 +1146,6 @@
   .pill-btn:hover {
     transform: none;
   }
-  .card-hover::after {
-    display: none;
-  }
-  .photo-placeholder::after,
-  .btn-primary::after,
-  .btn-white::after {
-    display: none;
-  }
-  .tilt-card {
-    transform: none !important;
-    transform-style: flat;
-  }
 }
 
 /* ---------- Reduced Motion Respect ---------- */

@@ -97,11 +97,6 @@ export default function LandingPage() {
       rafId = null;
       const hero = heroSectionRef.current;
       if (!hero) return;
-      // On phones/touch devices hero is static flow for zero jitter
-      if (window.innerWidth <= 768 || !window.matchMedia?.('(hover: hover)').matches) {
-        hero.style.setProperty('--hero-progress', '0');
-        return;
-      }
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const vh = window.innerHeight || 1;
       const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));

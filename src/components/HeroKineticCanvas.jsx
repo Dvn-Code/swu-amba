@@ -16,12 +16,10 @@ export default function HeroKineticCanvas() {
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const isTouchOrSmall =
-      window.matchMedia?.('(hover: none)').matches || window.innerWidth <= 768;
-    const staticMode = reducedMotion || isTouchOrSmall;
+    const staticMode = reducedMotion;
     let width = 0;
     let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let rafId = null;
     let isVisible = true;
     let lastFrameTime = 0;
@@ -35,7 +33,7 @@ export default function HeroKineticCanvas() {
       if (!parent) return;
       width = parent.clientWidth;
       height = parent.clientHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -60,7 +58,7 @@ export default function HeroKineticCanvas() {
       fillBot,
       edgeStroke,
     }) => {
-      const steps = 22;
+      const steps = 20;
       const dx = (width + 80) / steps;
       const baseY = height * yRatio;
       const topPts = [];
