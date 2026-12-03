@@ -208,8 +208,7 @@
   transform-origin: left center;
   z-index: 999;
   pointer-events: none;
-  box-shadow: 0 0 10px rgba(150, 26, 46, 0.55);
-  transition: transform 0.08s linear;
+  will-change: transform;
 }
 
 .route-transition-bar {
@@ -1140,8 +1139,24 @@
   .photo-placeholder:hover,
   .demo-account-btn:hover,
   .sidebar-link:hover,
-  .pub-footer li a:hover {
+  .pub-footer li a:hover,
+  .ig-post-card:hover,
+  .bulletin-lead-card:hover,
+  .btn:hover:not(:disabled),
+  .pill-btn:hover {
     transform: none;
+  }
+  .card-hover::after {
+    display: none;
+  }
+  .photo-placeholder::after,
+  .btn-primary::after,
+  .btn-white::after {
+    display: none;
+  }
+  .tilt-card {
+    transform: none !important;
+    transform-style: flat;
   }
 }
 

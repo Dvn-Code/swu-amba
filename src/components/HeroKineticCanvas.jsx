@@ -16,6 +16,9 @@ export default function HeroKineticCanvas() {
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const isTouchOrSmall =
+      window.matchMedia?.('(hover: none)').matches || window.innerWidth <= 768;
+    const staticMode = reducedMotion || isTouchOrSmall;
     let width = 0;
     let height = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -138,13 +141,13 @@ export default function HeroKineticCanvas() {
         rafId = null;
         return;
       }
-      if (!reducedMotion && timeMs - lastFrameTime < 30) {
+      if (!staticMode && timeMs - lastFrameTime < 30) {
         rafId = requestAnimationFrame(renderFrame);
         return;
       }
       lastFrameTime = timeMs;
 
-      const t = reducedMotion ? 1.2 : timeMs * 0.001;
+      const t = staticMode ? 1.2 : timeMs * 0.001;
       ctx.clearRect(0, 0, width, height);
 
       // Ease pointer & activation strength
@@ -234,12 +237,13 @@ export default function HeroKineticCanvas() {
         }
       }
 
-      if (!reducedMotion) {
+      if (!staticMode) {
         rafId = requestAnimationFrame(renderFrame);
       }
     };
 
     const handlePointerMove = (e) => {
+      if (staticMode || e.pointerType !== 'mouse') return;
       const rect = canvas.getBoundingClientRect();
       pointer.tx = e.clientX - rect.left;
       pointer.ty = e.clientY - rect.top;
@@ -251,6 +255,7 @@ export default function HeroKineticCanvas() {
     };
 
     const handlePointerDown = (e) => {
+      if (staticMode) return;
       const rect = canvas.getBoundingClientRect();
       waves.push({
         x: e.clientX - rect.left,
@@ -266,37 +271,47 @@ export default function HeroKineticCanvas() {
       }
     };
 
+    const onResize = () => {
+      resize();
+      if (staticMode) renderFrame(0);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = Boolean(entries[0]?.isIntersecting);
-        if (isVisible) startLoop();
+        if (isVisible && !staticMode) startLoop();
       },
       { threshold: 0.01 }
     );
 
     const onVisChange = () => {
-      if (!document.hidden && isVisible) startLoop();
+      if (!document.hidden && isVisible && !staticMode) startLoop();
     };
 
     const parent = canvas.parentElement;
     resize();
-    if (parent) observer.observe(parent);
-    window.addEventListener('resize', resize, { passive: true });
+    if (parent && !staticMode) observer.observe(parent);
+    window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisChange);
-    parent?.addEventListener('pointermove', handlePointerMove, { passive: true });
-    parent?.addEventListener('pointerleave', handlePointerLeave);
-    parent?.addEventListener('pointerdown', handlePointerDown);
-
-    startLoop();
+    if (!staticMode) {
+      parent?.addEventListener('pointermove', handlePointerMove, { passive: true });
+      parent?.addEventListener('pointerleave', handlePointerLeave);
+      parent?.addEventListener('pointerdown', handlePointerDown);
+      startLoop();
+    } else {
+      renderFrame(0);
+    }
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisChange);
-      parent?.removeEventListener('pointermove', handlePointerMove);
-      parent?.removeEventListener('pointerleave', handlePointerLeave);
-      parent?.removeEventListener('pointerdown', handlePointerDown);
+      if (!staticMode) {
+        parent?.removeEventListener('pointermove', handlePointerMove);
+        parent?.removeEventListener('pointerleave', handlePointerLeave);
+        parent?.removeEventListener('pointerdown', handlePointerDown);
+      }
     };
   }, []);
 

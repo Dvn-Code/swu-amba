@@ -90,22 +90,33 @@ export default function LandingPage() {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
+    let rafId = null;
     const updateHeroScroll = () => {
+      rafId = null;
       const hero = heroSectionRef.current;
       if (!hero) return;
+      // On phones/touch devices hero is static flow for zero jitter
+      if (window.innerWidth <= 768 || !window.matchMedia?.('(hover: hover)').matches) {
+        hero.style.setProperty('--hero-progress', '0');
+        return;
+      }
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const vh = window.innerHeight || 1;
       const progress = Math.min(1, Math.max(0, y / (vh * 0.85)));
       hero.style.setProperty('--hero-progress', progress.toFixed(4));
     };
+    const scheduleUpdate = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateHeroScroll);
+    };
     updateHeroScroll();
-    window.addEventListener('scroll', updateHeroScroll, { passive: true });
-    window.addEventListener('resize', updateHeroScroll, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateHeroScroll);
-      window.removeEventListener('resize', updateHeroScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
 
@@ -118,8 +129,10 @@ export default function LandingPage() {
     }
   };
 
-  // Magnetic 3D perspective + live specular sheen tracking across the whole hero
+  // Magnetic 3D perspective + live specular sheen tracking (desktop mouse only)
   const handleHeroMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
     const stage = logoStageRef.current;
     if (!stage || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -340,10 +353,16 @@ export default function LandingPage() {
                 <article
                   key={comm.id}
                   className={`committee-full-panel panel-tone-${i + 1}${isExpanded ? ' is-expanded' : ''}${hasActive && !isExpanded ? ' is-dimmed' : ''}`}
-                  onMouseEnter={() => setActiveCommitteeId(comm.id)}
-                  onClick={() =>
-                    setActiveCommitteeId((prev) => (prev === comm.id ? null : comm.id))
-                  }
+                  onMouseEnter={() => {
+                    if (window.matchMedia?.('(hover: hover)').matches) {
+                      setActiveCommitteeId(comm.id);
+                    }
+                  }}
+                  onClick={() => {
+                    if (window.innerWidth > 640) {
+                      setActiveCommitteeId((prev) => (prev === comm.id ? null : comm.id));
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();

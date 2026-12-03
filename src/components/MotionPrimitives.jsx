@@ -8,7 +8,7 @@ export function Reveal({
   children,
   direction = 'up',
   delay = 0,
-  threshold = 0.12,
+  threshold = 0.02,
   className = '',
   style = {},
   as: Tag = 'div',
@@ -20,7 +20,17 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setVisible(true);
+      return;
+    }
+
+    // Immediately reveal if already inside or above the viewport on mount
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 60) {
       setVisible(true);
       return;
     }
@@ -34,7 +44,7 @@ export function Reveal({
           }
         });
       },
-      { threshold, rootMargin: '0px 0px -36px 0px' }
+      { threshold, rootMargin: '0px 0px 48px 0px' }
     );
 
     observer.observe(el);
@@ -156,20 +166,33 @@ export function AnimatedNumber({
  */
 export function TiltCard({ children, className = '', style = {}, maxTilt = 5 }) {
   const ref = useRef(null);
+  const rafRef = useRef(null);
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
 
   const handleMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     const el = ref.current;
-    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width - 0.5;
-    const py = y / rect.height - 0.5;
-    const rotateY = px * maxTilt * 2;
-    const rotateX = -py * maxTilt * 2;
-    el.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
-    el.style.setProperty('--mx', `${x}px`);
-    el.style.setProperty('--my', `${y}px`);
+    if (!el || rafRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = el.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const px = x / rect.width - 0.5;
+      const py = y / rect.height - 0.5;
+      const rotateY = px * maxTilt * 2;
+      const rotateX = -py * maxTilt * 2;
+      el.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+      el.style.setProperty('--mx', `${x.toFixed(0)}px`);
+      el.style.setProperty('--my', `${y.toFixed(0)}px`);
+    });
   };
 
   const handleLeave = () => {
@@ -183,8 +206,8 @@ export function TiltCard({ children, className = '', style = {}, maxTilt = 5 }) 
       ref={ref}
       className={`tilt-card ${className}`}
       style={style}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
     >
       {children}
     </div>
@@ -192,30 +215,40 @@ export function TiltCard({ children, className = '', style = {}, maxTilt = 5 }) 
 }
 
 /**
- * Top viewport scroll progress bar.
+ * Top viewport scroll progress bar (zero React re-renders during scroll).
  */
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef(null);
 
   useEffect(() => {
+    let rafId = null;
     const update = () => {
-      const scrollTop = window.scrollY;
+      rafId = null;
+      const bar = barRef.current;
+      if (!bar) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0);
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    };
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
 
   return (
     <div
+      ref={barRef}
       className="scroll-progress-bar"
-      style={{ transform: `scaleX(${progress})` }}
+      style={{ transform: 'scaleX(0)' }}
       aria-hidden="true"
     />
   );
@@ -228,10 +261,21 @@ export function BackToTopButton() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 360);
-    onScroll();
+    let rafId = null;
+    const update = () => {
+      rafId = null;
+      const shouldShow = (window.scrollY || document.documentElement.scrollTop || 0) > 360;
+      setShow((prev) => (prev === shouldShow ? prev : shouldShow));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
@@ -248,11 +292,12 @@ export function BackToTopButton() {
 }
 
 /**
- * Global interactive click ripple + hover spotlight controller.
+ * Global interactive click ripple + desktop-only hover spotlight controller.
  */
 export function InteractiveEffects() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const supportsHover = window.matchMedia?.('(hover: hover)').matches;
 
     const handlePointerDown = (e) => {
       const target = e.target.closest?.('.btn, .pill-btn, .demo-account-btn');
@@ -273,7 +318,7 @@ export function InteractiveEffects() {
 
     let moveRaf = null;
     const handlePointerMove = (e) => {
-      if (moveRaf) return;
+      if (!supportsHover || e.pointerType !== 'mouse' || moveRaf) return;
       const clientX = e.clientX;
       const clientY = e.clientY;
       const card = e.target.closest?.('.card-hover');
@@ -287,11 +332,15 @@ export function InteractiveEffects() {
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('pointermove', handlePointerMove, { passive: true });
+    if (supportsHover) {
+      document.addEventListener('pointermove', handlePointerMove, { passive: true });
+    }
     return () => {
       if (moveRaf) cancelAnimationFrame(moveRaf);
       document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('pointermove', handlePointerMove);
+      if (supportsHover) {
+        document.removeEventListener('pointermove', handlePointerMove);
+      }
     };
   }, []);
 

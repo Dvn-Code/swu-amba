@@ -75,6 +75,8 @@ export default function LoginPage() {
   };
 
   const handleSealMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
     const stage = sealStageRef.current;
     if (!stage || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const rect = stage.getBoundingClientRect();
@@ -94,6 +96,8 @@ export default function LoginPage() {
   };
 
   const handleCardMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
     const card = cardRef.current;
     if (!card || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const rect = card.getBoundingClientRect();
@@ -102,7 +106,7 @@ export default function LoginPage() {
     card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
     card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
 
-    if (!focusedField && window.matchMedia?.('(hover: hover)').matches) {
+    if (!focusedField) {
       const nx = x / rect.width - 0.5;
       const ny = y / rect.height - 0.5;
       const rotY = nx * 7;
@@ -120,6 +124,8 @@ export default function LoginPage() {
   };
 
   const handlePageMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
     const bg = bgPhotoRef.current;
     if (!bg || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const nx = e.clientX / window.innerWidth - 0.5;

@@ -18,21 +18,33 @@ export default function InteractivePhotoStage({
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
   const stageRef = useRef(null);
   const rafRef = useRef(null);
-  const touchStartXRef = useRef(null);
+  const touchStartRef = useRef(null);
 
   const count = slides.length;
   const safeIdx = count > 0 ? activeIdx % count : 0;
 
   useEffect(() => {
-    if (count <= 1 || paused) return undefined;
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (count <= 1 || paused || !inView) return undefined;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % count);
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [count, paused, intervalMs]);
+  }, [count, paused, inView, intervalMs]);
 
   useEffect(() => () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -43,7 +55,7 @@ export default function InteractivePhotoStage({
   const current = slides[safeIdx];
 
   const handleMove = (e) => {
-    if (fullBleed) return;
+    if (fullBleed || e.pointerType !== 'mouse') return;
     const el = stageRef.current;
     if (!el || rafRef.current) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -69,18 +81,24 @@ export default function InteractivePhotoStage({
   const goNext = () => setActiveIdx((prev) => (prev + 1) % count);
 
   const handleTouchStart = (e) => {
-    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+    const t = e.touches?.[0];
+    if (!t) return;
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
   };
 
   const handleTouchEnd = (e) => {
-    if (touchStartXRef.current === null || count <= 1) return;
-    const endX = e.changedTouches?.[0]?.clientX;
-    if (typeof endX === 'number') {
-      const dx = endX - touchStartXRef.current;
-      if (dx <= -42) goNext();
-      else if (dx >= 42) goPrev();
+    if (!touchStartRef.current || count <= 1) return;
+    const t = e.changedTouches?.[0];
+    if (t) {
+      const dx = t.clientX - touchStartRef.current.x;
+      const dy = t.clientY - touchStartRef.current.y;
+      // Only trigger horizontal slide swipe if horizontal gesture dominates vertical scroll
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if (dx < 0) goNext();
+        else goPrev();
+      }
     }
-    touchStartXRef.current = null;
+    touchStartRef.current = null;
   };
 
   return (
