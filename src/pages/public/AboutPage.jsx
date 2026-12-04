@@ -13,15 +13,16 @@ import {
   Clock,
   Compass,
   Target,
-  CheckCircle2,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import HeroKineticCanvas from '../../components/HeroKineticCanvas';
 import InteractivePhotoStage from '../../components/InteractivePhotoStage';
+import LeadershipHexChart from '../../components/LeadershipHexChart';
 import { Reveal } from '../../components/MotionPrimitives';
 import { useApp } from '../../context/AppContext';
-import { AMBASSADOR_HIERARCHY, getRankBadgeClass } from '../../data/mockAccounts';
+import ambaEmblem from '../../../Images/AMBA-Emblem.png';
+import testPersonImg from '../../../Images/TEST-PERSON.png';
 
 const COMMITTEE_ICONS = {
   logistics: Package,
@@ -30,9 +31,48 @@ const COMMITTEE_ICONS = {
   documentation: Camera,
 };
 
+const HIERARCHY_PANELS = [
+  {
+    id: 'probationary',
+    tier: '01',
+    topLabel: 'PROBATIONARY',
+    bottomLabel: 'STUDENT AMBASSADOR',
+    hoverText: 'NEWLY INDUCTED',
+    detail: 'Protocol onboarding & campus service.',
+    portrait: testPersonImg,
+  },
+  {
+    id: 'junior',
+    tier: '02',
+    topLabel: 'JUNIOR',
+    bottomLabel: 'STUDENT AMBASSADOR',
+    hoverText: 'TRAINED DELEGATE',
+    detail: 'Guided campus tours & active shifts.',
+    portrait: testPersonImg,
+  },
+  {
+    id: 'full',
+    tier: '03',
+    topLabel: '',
+    bottomLabel: 'STUDENT AMBASSADOR',
+    hoverText: 'COBRA STANDARD',
+    detail: 'Qualified university representative.',
+    portrait: testPersonImg,
+  },
+  {
+    id: 'senior',
+    tier: '04',
+    topLabel: 'SENIOR',
+    bottomLabel: 'STUDENT AMBASSADOR',
+    hoverText: 'LEGACY LEADER',
+    detail: 'Exemplary leadership & mentorship.',
+    portrait: testPersonImg,
+  },
+];
+
 export default function AboutPage() {
-  const { committees, orgSettings } = useApp();
-  const [selectedRankIdx, setSelectedRankIdx] = useState(3);
+  const { users, committees, orgSettings } = useApp();
+  const [activeRankId, setActiveRankId] = useState(null);
   const siteMedia = orgSettings.siteMedia || {};
 
   const aboutSlides = [
@@ -61,8 +101,6 @@ export default function AboutPage() {
       tone: 'crimson',
     },
   ];
-
-  const activeRank = AMBASSADOR_HIERARCHY[selectedRankIdx] || AMBASSADOR_HIERARCHY[0];
 
   return (
     <div className="page-transition">
@@ -128,114 +166,90 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Interactive Ambassador Rank Hierarchy */}
-      <section className="pub-section pub-section-tinted">
-        <div className="container">
-          <Reveal className="flex-between" style={{ marginBottom: 24 }}>
-            <div>
-              <span className="section-eyebrow">Interactive Progression</span>
-              <h2 className="section-heading">Ambassador Hierarchy</h2>
-            </div>
-            <span className="badge badge-maroon-soft">Click any rank to inspect</span>
-          </Reveal>
+      {/* Full-Bleed Interactive Ambassador Hierarchy Showcase */}
+      <section className="hierarchy-full-section" aria-label="Ambassador Hierarchy">
+        <div
+          className="hierarchy-full-strip"
+          onMouseLeave={() => setActiveRankId(null)}
+        >
+          {HIERARCHY_PANELS.map((panel) => {
+            const isActive = activeRankId === panel.id;
+            const hasActive = activeRankId !== null;
+            return (
+              <article
+                key={panel.id}
+                className={`hierarchy-panel${isActive ? ' is-active' : ''}${
+                  hasActive && !isActive ? ' is-dimmed' : ''
+                }`}
+                onMouseEnter={() => {
+                  if (window.matchMedia?.('(hover: hover)').matches) {
+                    setActiveRankId(panel.id);
+                  }
+                }}
+                onClick={() =>
+                  setActiveRankId((prev) => (prev === panel.id ? null : panel.id))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveRankId((prev) => (prev === panel.id ? null : panel.id));
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isActive}
+              >
+                {/* Animated Luminous White-to-Maroon Hover Curtain */}
+                <div className="hierarchy-light-curtain" aria-hidden="true" />
 
-          <div className="grid-4">
-            {AMBASSADOR_HIERARCHY.map((item, idx) => {
-              const isSelected = selectedRankIdx === idx;
-              return (
-                <Reveal key={item.rank} direction="up" delay={idx * 90} style={{ display: 'flex' }}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRankIdx(idx)}
-                    className={`pillar-card card-hover rank-interactive-card ${
-                      isSelected ? 'is-selected card-dark' : ''
-                    }`}
-                    style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }}
-                  >
-                    <div className="flex-between" style={{ width: '100%' }}>
-                      <span className={`badge ${isSelected ? 'badge-dark-glass' : getRankBadgeClass(item.rank)}`}>
-                        Rank {item.tier}
-                      </span>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, opacity: 0.7, textTransform: 'uppercase' }}>
-                        {item.shortLabel}
-                      </span>
-                    </div>
-                    <h3 style={{ fontSize: '1.02rem', lineHeight: 1.25 }}>{item.rank}</h3>
-                    <p style={{ fontSize: '0.84rem', opacity: isSelected ? 0.82 : 0.68, marginTop: 'auto' }}>
-                      {item.criteria}
-                    </p>
-                  </button>
-                </Reveal>
-              );
-            })}
-          </div>
-
-          <div key={activeRank.rank} className="rank-spotlight-bar page-transition">
-            <div className="flex-gap" style={{ gap: 12 }}>
-              <div className="stat-card-icon" style={{ background: 'var(--maroon-800)', color: '#FFFFFF', borderColor: 'var(--maroon-800)' }}>
-                <CheckCircle2 size={18} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--maroon-700)' }}>
-                  Rank {activeRank.tier}
+                {/* Top Center AMBA Emblem */}
+                <div className="hierarchy-emblem-wrap">
+                  <img
+                    src={ambaEmblem}
+                    alt="SWU PHINMA Ambassador Emblem"
+                    className="hierarchy-emblem-img"
+                    draggable={false}
+                  />
                 </div>
-                <strong style={{ fontSize: '1rem', color: 'var(--ink-950)' }}>{activeRank.rank}</strong>
-                <div className="text-muted" style={{ fontSize: '0.84rem' }}>{activeRank.criteria}</div>
-              </div>
-            </div>
-          </div>
+
+                {/* Hover-Revealed Portrait & Concise Rank Copy */}
+                <div className="hierarchy-reveal-stage">
+                  <div className="hierarchy-portrait-wrap">
+                    <img
+                      src={panel.portrait}
+                      alt={`${panel.topLabel ? `${panel.topLabel} ` : ''}${panel.bottomLabel}`}
+                      className="hierarchy-portrait-img"
+                      draggable={false}
+                    />
+                  </div>
+                  <div className="hierarchy-hover-copy">
+                    <strong className="hierarchy-hover-headline">{panel.hoverText}</strong>
+                    <span className="hierarchy-hover-detail">{panel.detail}</span>
+                  </div>
+                </div>
+
+                {/* Bottom Center Rank Title */}
+                <div className="hierarchy-rank-footer">
+                  <span className="hierarchy-rank-rule" aria-hidden="true" />
+                  {panel.topLabel && (
+                    <span className="hierarchy-rank-top">{panel.topLabel}</span>
+                  )}
+                  <h3 className="hierarchy-rank-bottom">{panel.bottomLabel}</h3>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* Governance & Committees */}
+      {/* Full-Bleed Creative Hexagonal Leadership Org Chart */}
+      <section className="hex-org-full-section" aria-label="Leadership Structure">
+        <LeadershipHexChart users={users} />
+      </section>
+
+      {/* Four Operational Committees */}
       <section className="pub-section">
         <div className="container">
-          <Reveal style={{ marginBottom: 26 }}>
-            <span className="section-eyebrow">Governance</span>
-            <h2 className="section-heading">Leadership Structure</h2>
-          </Reveal>
-
-          <div className="grid-3" style={{ marginBottom: 30 }}>
-            <Reveal delay={0} style={{ display: 'flex' }}>
-              <div className="pillar-card" style={{ width: '100%' }}>
-                <div className="flex-between" style={{ marginBottom: 12 }}>
-                  <div className="stat-card-icon"><ShieldCheck size={19} /></div>
-                  <span className="badge badge-maroon">Tier 01</span>
-                </div>
-                <h3 style={{ fontSize: '1.02rem', marginBottom: 4 }}>Adviser & President</h3>
-                <p className="text-muted" style={{ fontSize: '0.84rem' }}>
-                  Marketing Department Adviser & President holding full Super Admin oversight.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={100} style={{ display: 'flex' }}>
-              <div className="pillar-card pillar-dark" style={{ width: '100%' }}>
-                <div className="flex-between" style={{ marginBottom: 12 }}>
-                  <div className="stat-card-icon"><Users size={19} /></div>
-                  <span className="badge badge-black">Tier 02</span>
-                </div>
-                <h3 style={{ fontSize: '1.02rem', marginBottom: 4 }}>CORE Officers</h3>
-                <p className="text-muted" style={{ fontSize: '0.84rem' }}>
-                  VP, Secretary, Treasurer & Auditor managing duties, events, and screening.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={200} style={{ display: 'flex' }}>
-              <div className="pillar-card" style={{ width: '100%' }}>
-                <div className="flex-between" style={{ marginBottom: 12 }}>
-                  <div className="stat-card-icon"><Layers size={19} /></div>
-                  <span className="badge badge-maroon-soft">Tier 03</span>
-                </div>
-                <h3 style={{ fontSize: '1.02rem', marginBottom: 4 }}>Committee Fellows</h3>
-                <p className="text-muted" style={{ fontSize: '0.84rem' }}>
-                  Ambassadors deployed across four specialized operational units.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-
           <div className="grid-2">
             {committees.map((c, idx) => {
               const Icon = COMMITTEE_ICONS[c.id] || Layers;
